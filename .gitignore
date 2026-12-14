@@ -1,6 +1,36 @@
+# Byte-compiled / Python caches
 __pycache__/
 *.py[cod]
+*$py.class
+
+# Virtual environments
 .venv/
 venv/
+env/
+ENV/
+
+# Environment variables & secrets
 .env
+.env.*
+!.env.example
+
+# Testing & coverage artifacts
 .pytest_cache/
+.coverage
+htmlcov/
+
+# Generated evaluation results & logs
+results/
+outputs/
+eval/results/
+eval/*_results.*
+eval/*_output.*
+ai-logs/**/*.log
+
+# Temporary, backup & OS files
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
