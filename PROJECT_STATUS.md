@@ -1,7 +1,7 @@
 # Project Status
 
 **Last Updated:** 2026-12-15
-**Current Phase:** Phase 1 — Task 7: Part B Documentation Finalization (Implemented — Awaiting Review)
+**Current Phase:** Phase 2.4 — Part C Documentation, Scaling Analysis & Finalization (Implemented — Awaiting Final Approval Before Commit)
 
 ---
 
@@ -88,28 +88,50 @@
 - Added offline evaluation tests in `tests/test_eval.py`.
 - Consolidated Part B checkpoint (`Tasks 1–6`, 38 files) verified cleanly with **216 passed, 0 failed, 0 skipped** (`.\.venv\Scripts\python.exe -m pytest -v`) and `git diff --cached --check`, then committed at `0478f0f` (`feat(part-b): complete Brew Buddy assistant and offline evaluation`) and pushed to `origin/main`.
 
-### Phase 1 — Task 7: Part B Documentation Finalization (Implemented — Awaiting Review)
+### Phase 1 — Task 7: Part B Documentation Finalization (Approved — Committed at `361bdb4`)
 - Updated `README.md` to remove stale `[Pending]` labels for completed Part B components, document the actual repository layout, add CLI (`python -m part_b.cli`) and offline evaluation (`python -m eval.run_eval`) instructions, summarize baseline-vs-optimized results matching `eval/offline_comparison.json` (with measured, estimated, mocked, and unavailable metrics separated and ₹0.00 actual spend stated), and keep Part C clearly marked as not started.
 - Synchronized `PROJECT_STATUS.md` with approved Tasks 3.3–6, commit `0478f0f`, and the verified 216-test offline suite result.
 - Populated `AI_NOTES.md` with three verified genuine AI mistakes (from Tasks 5.3 and 6) and one independent developer decision (lightweight keyword retrieval + offline mocked evaluation with ₹0 spend).
 - Added clearly labeled reconstructed milestone summaries for Tasks 4, 5, and 6 under `ai-logs/antigravity/` and `ai-logs/codex/` without fabricating original session transcripts.
+- Verified documentation consistency, clean `git diff --check`, and committed at `361bdb4`.
+
+### Phase 2.1 — Part C Synthetic Dataset Generation (Approved)
+- Reconstructed the 4 starter orders (`DB10231`–`DB10234`) and 2 starter tickets (`T501`–`T502`) verbatim from the assignment PDF and built deterministic generator `part_c/generate_data.py` (`DEFAULT_SEED = 20261126`).
+- Generated `part_c/data/orders.csv` (`1,000` rows total across `335` unique customer phones, preserving empty AWB/courier on `packed` orders and covering both `> 7 days` delayed (`252`) and `<= 7 days` recent (`56`) `shipped` orders relative to `DATASET_REFERENCE_TIME = 2026-12-15T18:00:00`) and `part_c/data/tickets.csv` (`143` rows bounded `<= 2026-12-15T18:00:00`, covering multiple open tickets per customer, single open tickets, closed tickets, mixed open+closed tickets, and tickets without matching orders).
+- Added offline dataset integrity, timestamp-bound, and byte-for-byte (`read_bytes()`) reproducibility tests in `tests/test_part_c_data.py`.
+
+### Phase 2.2 — Part C SQLite Storage and Domain Services (Approved)
+- Added SQLite storage module `part_c/db.py` using Python's built-in `sqlite3` with primary keys (`order_id`, `ticket_id`), required indexes (`idx_orders_phone_created`, `idx_orders_awb`, `idx_orders_status_created`, `idx_tickets_phone_status_created`, `idx_tickets_status_created`), CSV header/schema validation, and idempotent CSV import preserving `part_c/data/*.csv` as the source of truth.
+- Updated `.gitignore` to exclude runtime SQLite database artifacts (`*.db`, `*.db-journal`, `*.db-shm`, `*.db-wal`, `*.sqlite`, `*.sqlite3`).
+- Implemented separated backend service modules `part_c/services/orders.py` (phone/order ID/AWB search returning all matching customer orders newest-first, Indian phone normalization, SQL-injection-safe parameterized queries, and injectable `reference_time` for strict `> 7 days` delayed `shipped` flagging using `created_at` as an age proxy) and `part_c/services/tickets.py` (open ticket listing with latest-order association, unmatched-order handling, `> 1` open-ticket customer flagging, and deterministic status-based suggested replies without unsupported refund-status or transit-duration claims).
+- Added offline database, index/query-plan, transaction rollback, service, edge-case, and gitignore verification tests in `tests/test_part_c_db_services.py`.
+
+### Phase 2.3 — Part C Flask Web Application and Support Dashboard (Approved)
+- Added read-only dashboard summary and JSON serialization helpers in `part_c/services/dashboard.py` (`total_orders`, `open_tickets`, `delayed_shipped_orders`, `customers_with_multiple_open_tickets`), keeping Phase 2.2 services untouched and SQL outside Flask routes.
+- Implemented Flask application factory `create_app()` in `part_c/app.py` with `GET /`, `GET /api/search`, and `GET /api/tickets`, configurable temporary `DB_PATH`, search input sanitization/validation, security headers (`CSP`, `X-Content-Type-Options`, `X-Frame-Options`), and graceful `503` error handling.
+- Built responsive coffee-commerce support dashboard UI in `part_c/templates/index.html`, `part_c/static/css/styles.css`, and `part_c/static/js/app.js` with summary cards, phone/order ID/AWB search, newest-first order history, open-ticket triage queue, delayed/`> 1` open-ticket warning badges, editable draft reply `<textarea>`s, draft-reset controls, and copy-to-clipboard buttons using safe DOM APIs only.
+- Added offline Flask route, search, summary-count, XSS, error-handling, and temp-DB isolation tests in `tests/test_part_c_app.py`.
+
+### Phase 2.4 — Part C Documentation, 100k Scaling Notes & Final Verification (Implemented — Awaiting Approval)
+- Updated `README.md` with complete Part C overview, exact dataset generation (`python -m part_c.generate_data`), SQLite initialization (`init_db()`), Flask launch (`python -m part_c.app`), search/routes/features, known dataset limitations (`created_at` proxy, unavailable refund status, copy-only draft replies), and a B-tree / SQLite-vs-PostgreSQL 100,000-order scaling analysis without fabricated benchmarks.
+- Recorded Part C Phases 2.1–2.4 implementation summary in `ai-logs/antigravity/phase2_part_c_summary.md`.
+- Completed final offline verification (`262 passed, 0 failed, 0 skipped` via `.\.venv\Scripts\python.exe -m pytest -v`, clean `git diff --check`, deterministic dataset check, Part B immutability verification, and internal read-only audit) and started the Flask server locally for user manual browser verification (`http://127.0.0.1:5000`).
 
 ## Pending Tasks
 
-- **Phase 1 (Final Docs Review & Optional Live Checks):**
-  - Independent review of Phase 1 – Task 7 (`README.md`, `PROJECT_STATUS.md`, `AI_NOTES.md`, `ai-logs/`).
-  - Optional live 15-question Gemini baseline-vs-optimized evaluation run (`eval/`) and manual smoke test (`python -m part_b.smoke_test --provider gemini`), only if external free-tier access is verified and live opt-in is explicitly approved.
-- **Phase 2+ (Not Started — Awaiting Approval):**
-  - Part C: Create CSV datasets under `part_c/data/`, implement Flask backend and HTML/CSS/Vanilla JS frontend for order search, customer order history, suggested replies, delayed shipment flags, and multiple open ticket flags.
+- **Phase 2 Submission:**
+  - User manual browser verification of the Part C dashboard at `http://127.0.0.1:5000` (and external Codex review if desired by the user, since `codex` CLI is not installed in this environment).
+  - Explicit user approval before creating and pushing the Part C commit.
 - **Out of Scope:** Part A (optional future stretch goal — do not implement unless explicitly instructed).
 
 ## Known Issues
 
-- **Live API access has not been executed yet:** all tests in `tests/test_providers.py` use mocked clients with zero API spend.
+- **Live API access has not been executed yet:** all tests in `tests/test_providers.py` use mocked clients with zero API spend (`₹0.00`).
 - **Local budget & estimator limitations:** local token estimation (`ceil(chars / 4)`) is heuristic, local cost calculations are estimates, local files are not tamper-proof against deleting both state and anchor together, and local code cannot verify Google's billing configuration or prove free-tier enrollment. Provider-side account controls remain authoritative.
 - Output safety checks in `part_b/assistant.py` (`enforce_response_safety`) are deterministic regex/rule guards for English medical/order safety rather than live LLM judgment; real Gemini output quality has not yet been evaluated because live API calls remain disabled.
-- **Part C has not been started:** `part_c/` remains empty scaffolding awaiting Phase 2 approval.
+- **Part C dataset schema limitations (`created_at` proxy and missing refund status):** `orders.csv` provides order creation timestamps (`created_at`) rather than `shipped_at`, and contains no refund-status field. Consequently, delayed-shipment detection uses `status == "shipped"` and `(reference_time - created_at) > 7 days` as an age proxy rather than confirmed courier transit duration, and returned-order replies commit only to having support verify refund status rather than stating whether a refund has been processed.
+- **Part C copy-only drafts & offline UI testing:** Suggested replies are editable, copy-only drafts (no external email/WhatsApp delivery), and interactive browser clipboard events await the user's manual browser verification.
 
 ## Next Approved Task
 
-- **None yet** — Await review and explicit approval of Task 7 documentation finalization before beginning Phase 2 (Part C).
+- **None yet** — Await user manual browser verification and explicit approval before committing or pushing Part C.

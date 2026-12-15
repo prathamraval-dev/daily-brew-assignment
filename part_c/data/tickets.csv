@@ -1,0 +1,144 @@
+ticket_id,customer_phone,created_at,channel,message,status
+T501,9876500011,2026-11-26T11:00:00,whatsapp,where is my order??,open
+T502,9876500033,2026-11-26T12:30:00,email,"I never got my coffee, refund please",open
+T503,9876500100,2026-11-15T17:18:05,chat,"Tracking has not updated for days, any ETA?",open
+T504,9876500100,2026-11-18T14:08:05,email,Where is my order right now?,open
+T505,9876500100,2026-11-17T03:00:05,phone,Where is my order right now?,open
+T506,9876500116,2026-11-15T03:37:48,whatsapp,"Package marked delivered but left with security, checking invoice",open
+T507,9876500116,2026-11-16T06:27:48,whatsapp,"Package marked delivered but left with security, checking invoice",open
+T508,9876500119,2026-11-17T01:24:38,whatsapp,"My package seems delayed in transit, please help",open
+T509,9876500119,2026-11-19T14:12:38,phone,Where is my order right now?,open
+T510,9876500130,2026-11-23T23:09:29,whatsapp,Why was my shipment returned to origin?,open
+T511,9876500130,2026-11-26T17:54:29,chat,Why was my shipment returned to origin?,open
+T512,9876500130,2026-11-24T00:03:29,whatsapp,Why was my shipment returned to origin?,open
+T513,9876500140,2026-12-09T16:29:12,email,"Order still shows packed since yesterday, please update",open
+T514,9876500140,2026-12-09T17:58:12,email,"Order still shows packed since yesterday, please update",open
+T515,9876500152,2026-12-12T16:30:45,email,"Tracking has not updated for days, any ETA?",open
+T516,9876500152,2026-12-13T22:13:45,email,"Tracking has not updated for days, any ETA?",open
+T517,9876500157,2026-12-05T10:13:44,whatsapp,Can you confirm dispatch details for my coffee order?,open
+T518,9876500157,2026-12-06T08:33:44,chat,When will my order be shipped?,open
+T519,9876500157,2026-12-03T07:31:44,chat,Can you confirm dispatch details for my coffee order?,open
+T520,9876500170,2026-12-10T18:10:12,phone,When will my order be shipped?,open
+T521,9876500170,2026-12-13T13:49:12,whatsapp,When will my order be shipped?,open
+T522,9876500182,2026-11-09T04:56:16,whatsapp,Need GST invoice copy for my delivered coffee order,open
+T523,9876500182,2026-11-10T07:29:16,chat,Need GST invoice copy for my delivered coffee order,open
+T524,9876500198,2026-11-28T05:32:47,chat,When will my order be shipped?,open
+T525,9876500198,2026-11-25T18:35:47,whatsapp,Can you confirm dispatch details for my coffee order?,open
+T526,9876500198,2026-11-27T11:38:47,whatsapp,"Order still shows packed since yesterday, please update",open
+T527,9876500206,2026-11-13T06:43:51,phone,"Delivered bottle seal looked slightly loose, sharing feedback",open
+T528,9876500206,2026-11-11T22:36:51,email,Need GST invoice copy for my delivered coffee order,open
+T529,9876500218,2026-12-05T04:52:41,chat,When will my order be shipped?,open
+T530,9876500218,2026-12-04T11:21:41,chat,When will my order be shipped?,open
+T531,9876500227,2026-12-15T08:31:14,chat,Where is my order right now?,open
+T532,9876500227,2026-12-15T05:25:14,whatsapp,Where is my order right now?,open
+T533,9876500227,2026-12-15T14:27:14,whatsapp,"My package seems delayed in transit, please help",open
+T534,9876500236,2026-11-28T23:16:00,email,"My package seems delayed in transit, please help",open
+T535,9876500236,2026-11-26T05:52:00,chat,"Tracking has not updated for days, any ETA?",open
+T536,9876500246,2026-12-13T23:28:34,whatsapp,"Order still shows packed since yesterday, please update",open
+T537,9876500246,2026-12-13T07:18:34,chat,Can you confirm dispatch details for my coffee order?,open
+T538,9876500261,2026-11-22T08:21:01,email,"Tracking has not updated for days, any ETA?",open
+T539,9876500266,2026-12-14T12:31:27,chat,Where is my order right now?,open
+T540,9876500277,2026-12-10T21:03:42,chat,"Order still shows packed since yesterday, please update",open
+T541,9876500288,2026-12-13T07:20:28,whatsapp,"Order still shows packed since yesterday, please update",open
+T542,9876500303,2026-11-18T03:10:53,email,Why was my shipment returned to origin?,open
+T543,9876500317,2026-11-27T05:21:49,chat,"I never received my order and tracking says returned, refund please",open
+T544,9876500318,2026-11-21T06:32:28,phone,Need GST invoice copy for my delivered coffee order,open
+T545,9876500320,2026-11-10T14:03:54,phone,"Tracking has not updated for days, any ETA?",open
+T546,9876500323,2026-11-17T06:26:27,email,"Package marked delivered but left with security, checking invoice",open
+T547,9876500332,2026-11-27T06:56:16,email,Please process refund or reship my returned order,open
+T548,9876500348,2026-11-26T18:12:38,email,Where is my order right now?,open
+T549,9876500362,2026-11-07T00:42:40,phone,Where is my order right now?,open
+T550,9876500375,2026-11-26T09:32:17,email,"Delivered bottle seal looked slightly loose, sharing feedback",open
+T551,9876500379,2026-11-21T10:24:23,phone,Where is my order right now?,open
+T552,9876500388,2026-11-21T04:59:07,chat,Need GST invoice copy for my delivered coffee order,open
+T553,9876500397,2026-11-09T04:27:15,email,"Delivered bottle seal looked slightly loose, sharing feedback",open
+T554,9876500403,2026-12-06T00:14:26,chat,"Order still shows packed since yesterday, please update",open
+T555,9876500410,2026-11-29T18:19:56,chat,"Delivered bottle seal looked slightly loose, sharing feedback",open
+T556,9876500427,2026-11-19T21:42:51,phone,"Package marked delivered but left with security, checking invoice",open
+T557,9876500440,2026-12-13T12:50:03,whatsapp,When will my order be shipped?,open
+T558,9876500455,2026-12-15T08:47:49,email,Where is my order right now?,open
+T559,9876500467,2026-11-26T12:15:18,email,"Package marked delivered but left with security, checking invoice",open
+T560,9876500481,2026-11-24T10:22:55,whatsapp,"Delivered bottle seal looked slightly loose, sharing feedback",open
+T561,9876500485,2026-12-13T18:07:21,phone,"Order still shows packed since yesterday, please update",open
+T562,9876500487,2026-12-04T22:36:36,chat,Can you confirm dispatch details for my coffee order?,open
+T563,9876500498,2026-12-13T22:58:56,chat,"My package seems delayed in transit, please help",open
+T564,9876500503,2026-11-29T23:54:52,whatsapp,Can you confirm dispatch details for my coffee order?,open
+T565,9876500506,2026-12-13T10:19:42,whatsapp,Where is my order right now?,open
+T566,9876500515,2026-11-29T04:40:34,whatsapp,"Tracking has not updated for days, any ETA?",open
+T567,9876500517,2026-12-14T02:04:32,phone,"Tracking has not updated for days, any ETA?",open
+T568,9876500519,2026-11-27T10:25:35,email,Can you confirm dispatch details for my coffee order?,closed
+T569,9876500519,2026-11-26T06:38:35,whatsapp,Can you confirm dispatch details for my coffee order?,closed
+T570,9876500534,2026-12-15T01:06:51,phone,Where is my order right now?,closed
+T571,9876500535,2026-11-20T10:50:17,whatsapp,"Delivered bottle seal looked slightly loose, sharing feedback",closed
+T572,9876500540,2026-12-10T07:54:20,email,"Order still shows packed since yesterday, please update",closed
+T573,9876500546,2026-11-11T15:58:40,chat,"Delivered bottle seal looked slightly loose, sharing feedback",closed
+T574,9876500546,2026-11-10T23:32:40,chat,"Package marked delivered but left with security, checking invoice",closed
+T575,9876500563,2026-11-27T21:13:27,whatsapp,"Package marked delivered but left with security, checking invoice",closed
+T576,9876500569,2026-11-23T08:45:55,phone,"Tracking has not updated for days, any ETA?",closed
+T577,9876500584,2026-12-09T12:07:56,email,Can you confirm dispatch details for my coffee order?,closed
+T578,9876500593,2026-11-30T13:41:55,whatsapp,When will my order be shipped?,closed
+T579,9876500593,2026-11-30T09:29:55,whatsapp,When will my order be shipped?,closed
+T580,9876500605,2026-12-10T02:56:20,phone,Can you confirm dispatch details for my coffee order?,closed
+T581,9876500615,2026-11-29T03:51:11,phone,"Order still shows packed since yesterday, please update",closed
+T582,9876500630,2026-12-14T06:50:01,phone,When will my order be shipped?,closed
+T583,9876500633,2026-11-19T23:01:20,phone,Need GST invoice copy for my delivered coffee order,closed
+T584,9876500633,2026-11-21T11:48:20,whatsapp,"Package marked delivered but left with security, checking invoice",closed
+T585,9876500637,2026-12-09T16:19:52,email,Can you confirm dispatch details for my coffee order?,closed
+T586,9876500650,2026-11-22T11:29:05,whatsapp,"My package seems delayed in transit, please help",closed
+T587,9876500654,2026-11-03T06:11:54,email,"Package marked delivered but left with security, checking invoice",closed
+T588,9876500670,2026-11-25T18:24:55,email,Please process refund or reship my returned order,closed
+T589,9876500670,2026-11-23T18:33:55,email,Why was my shipment returned to origin?,closed
+T590,9876500677,2026-12-07T01:51:52,email,Can you confirm dispatch details for my coffee order?,closed
+T591,9876500678,2026-11-26T03:29:39,whatsapp,"Delivered bottle seal looked slightly loose, sharing feedback",closed
+T592,9876500679,2026-11-15T04:09:04,phone,Where is my order right now?,closed
+T593,9876500685,2026-11-28T19:24:48,phone,Where is my order right now?,closed
+T594,9876500685,2026-11-28T12:04:48,chat,Where is my order right now?,closed
+T595,9876500699,2026-12-10T15:59:35,phone,Can you confirm dispatch details for my coffee order?,closed
+T596,9876500702,2026-11-19T03:17:42,phone,Need GST invoice copy for my delivered coffee order,closed
+T597,9876500708,2026-12-14T20:17:01,phone,"My package seems delayed in transit, please help",closed
+T598,9876500716,2026-11-27T11:55:28,whatsapp,"Tracking has not updated for days, any ETA?",closed
+T599,9876500716,2026-11-27T01:06:28,phone,"My package seems delayed in transit, please help",closed
+T600,9876500721,2026-12-15T02:42:18,whatsapp,"My package seems delayed in transit, please help",closed
+T601,9876500736,2026-12-09T11:11:31,email,"Order still shows packed since yesterday, please update",closed
+T602,9876500748,2026-12-13T08:36:40,whatsapp,Can you confirm dispatch details for my coffee order?,closed
+T603,9876500756,2026-11-20T20:03:11,whatsapp,Need GST invoice copy for my delivered coffee order,closed
+T604,9876500756,2026-11-17T07:45:11,phone,"Package marked delivered but left with security, checking invoice",closed
+T605,9876500766,2026-11-23T09:20:55,email,Need GST invoice copy for my delivered coffee order,closed
+T606,9876500783,2026-12-01T21:26:41,whatsapp,"Order still shows packed since yesterday, please update",closed
+T607,9876500798,2026-12-15T01:20:37,phone,Where is my order right now?,closed
+T608,9876500809,2026-12-13T21:24:14,phone,When will my order be shipped?,closed
+T609,9876500809,2026-12-15T17:29:14,whatsapp,Can you confirm dispatch details for my coffee order?,closed
+T610,9876500823,2026-12-06T08:41:21,email,"Order still shows packed since yesterday, please update",closed
+T611,9876500831,2026-12-12T21:54:49,email,"My package seems delayed in transit, please help",closed
+T612,9876500842,2026-11-27T11:54:40,whatsapp,Need GST invoice copy for my delivered coffee order,closed
+T613,9876500848,2026-11-26T05:13:10,chat,"Delivered bottle seal looked slightly loose, sharing feedback",closed
+T614,9876500848,2026-11-25T03:53:10,email,Need GST invoice copy for my delivered coffee order,closed
+T615,9876500850,2026-12-14T04:22:28,chat,When will my order be shipped?,closed
+T616,9876500864,2026-11-22T04:07:46,chat,"Package marked delivered but left with security, checking invoice",closed
+T617,9876500865,2026-11-27T23:36:01,whatsapp,When will my order be shipped?,closed
+T618,9876500871,2026-11-17T02:35:46,email,Please process refund or reship my returned order,open
+T619,9876500871,2026-11-17T06:39:46,whatsapp,Why was my shipment returned to origin?,closed
+T620,9876500875,2026-11-16T04:32:36,whatsapp,"My package seems delayed in transit, please help",open
+T621,9876500875,2026-11-16T22:04:36,email,"My package seems delayed in transit, please help",closed
+T622,9876500885,2026-11-23T08:46:58,whatsapp,"Delivered bottle seal looked slightly loose, sharing feedback",open
+T623,9876500885,2026-11-23T04:05:58,email,Need GST invoice copy for my delivered coffee order,closed
+T624,9876500900,2026-11-28T02:04:44,email,Need GST invoice copy for my delivered coffee order,open
+T625,9876500900,2026-11-29T17:02:44,chat,"Delivered bottle seal looked slightly loose, sharing feedback",closed
+T626,9876500906,2026-11-26T02:58:22,phone,Where is my order right now?,open
+T627,9876500906,2026-11-23T19:01:22,phone,"Tracking has not updated for days, any ETA?",closed
+T628,9876500912,2026-11-29T14:45:03,email,"Tracking has not updated for days, any ETA?",open
+T629,9876500912,2026-11-26T13:47:03,chat,Where is my order right now?,closed
+T630,9876500915,2026-12-07T18:16:19,whatsapp,When will my order be shipped?,open
+T631,9876500915,2026-12-07T00:14:19,email,Can you confirm dispatch details for my coffee order?,closed
+T632,9876500920,2026-12-13T18:46:48,chat,Can you confirm dispatch details for my coffee order?,open
+T633,9876500920,2026-12-14T05:43:48,whatsapp,Can you confirm dispatch details for my coffee order?,closed
+T634,9876500935,2026-11-26T23:48:31,phone,"Tracking has not updated for days, any ETA?",open
+T635,9876500935,2026-11-28T07:55:31,whatsapp,"Tracking has not updated for days, any ETA?",closed
+T636,9876500942,2026-11-20T12:09:55,email,"Delivered bottle seal looked slightly loose, sharing feedback",open
+T637,9876500942,2026-11-20T17:35:55,whatsapp,"Delivered bottle seal looked slightly loose, sharing feedback",closed
+T638,9899001001,2026-11-25T08:07:00,whatsapp,Can you check why my referral order isn't visible yet?,open
+T639,9899001002,2026-11-28T01:01:00,email,Can you check why my referral order isn't visible yet?,open
+T640,9899001003,2026-11-26T18:50:00,whatsapp,"Placed an order via UPI yesterday, not showing up under my phone",open
+T641,9899001004,2026-11-25T13:35:00,phone,Can you check why my referral order isn't visible yet?,open
+T642,9899001005,2026-11-26T04:14:00,phone,"Placed an order via UPI yesterday, not showing up under my phone",closed
+T643,9899001006,2026-11-28T18:54:00,whatsapp,"Placed an order via UPI yesterday, not showing up under my phone",closed

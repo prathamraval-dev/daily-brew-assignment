@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Brew — Order Tracking Support Desk</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <span class="brand-tag">Daily Brew Internal</span>
+        <h1>Order Tracking &amp; Ticket Triage</h1>
+      </div>
+      <div class="meta-block">
+        <span class="meta-pill">Reference Time: {{ reference_time_display }}</span>
+        <span class="meta-pill meta-note">Delay Flag: shipped &amp; created_at &gt; 7d</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    {% if db_error %}
+    <div class="alert alert-danger" role="alert">
+      <strong>Database Error:</strong> {{ db_error }}
+    </div>
+    {% endif %}
+
+    <section class="summary-grid" aria-label="Support Overview">
+      <article class="summary-card">
+        <p class="summary-label">Total Orders</p>
+        <p class="summary-value">{{ summary.total_orders }}</p>
+        <p class="summary-hint">Imported from orders CSV</p>
+      </article>
+      <article class="summary-card">
+        <p class="summary-label">Open Tickets</p>
+        <p class="summary-value">{{ summary.open_tickets }}</p>
+        <p class="summary-hint">Awaiting support reply</p>
+      </article>
+      <article class="summary-card summary-card-warn">
+        <p class="summary-label">Delayed Shipped Orders</p>
+        <p class="summary-value">{{ summary.delayed_shipped_orders }}</p>
+        <p class="summary-hint">Status shipped &amp; created_at &gt; 7d proxy</p>
+      </article>
+      <article class="summary-card summary-card-alert">
+        <p class="summary-label">Customers w/ Multiple Open Tickets</p>
+        <p class="summary-value">{{ summary.customers_with_multiple_open_tickets }}</p>
+        <p class="summary-hint">More than 1 open ticket</p>
+      </article>
+    </section>
+
+    <section class="panel search-panel" aria-labelledby="search-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="search-heading">Customer Order Search</h2>
+          <p class="panel-subtitle">Search by customer phone, order ID, or courier AWB to view full customer order history (newest first).</p>
+        </div>
+      </div>
+
+      <form class="search-form" method="get" action="{{ url_for('index') }}">
+        {% if ticket_filter != 'all' %}
+        <input type="hidden" name="filter" value="{{ ticket_filter }}">
+        {% endif %}
+        <label class="sr-only" for="search-input">Search by phone, order ID, or AWB</label>
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          name="q"
+          maxlength="100"
+          value="{{ search_query }}"
+          placeholder="e.g. 9876500011, +91 98765-00011, DB10231, or DL883201"
+          autocomplete="off"
+        >
+        <button class="btn btn-primary" type="submit">Search Orders</button>
+        {% if search_query %}
+        <a class="btn btn-secondary" href="{{ url_for('index', filter=ticket_filter if ticket_filter != 'all' else None) }}">Clear</a>
+        {% endif %}
+      </form>
+
+      {% if search_error %}
+      <div class="alert alert-danger" role="alert">
+        {{ search_error }}
+      </div>
+      {% elif not search_performed %}
+      <div class="empty-state">
+        <p>Enter a customer phone number, order ID, or AWB above to inspect all orders for that customer.</p>
+      </div>
+      {% elif search_result and not search_result.orders %}
+      <div class="empty-state empty-state-muted" role="status">
+        <p><strong>No matching orders found</strong> for <code>{{ search_query }}</code>. Verify the phone number, order ID, or AWB and try again.</p>
+      </div>
+      {% elif search_result and search_result.orders %}
+      <div class="search-summary-bar">
+        <div class="customer-identity">
+          <strong>{{ search_result.customer_name }}</strong>
+          <span class="mono-text">{{ search_result.customer_phone }}</span>
+          <span class="badge badge-neutral">Matched by {{ search_result.matched_by }}</span>
+          <span class="badge badge-neutral">{{ search_result.orders|length }} order(s)</span>
+        </div>
+        {% if search_result.delayed_order_count > 0 %}
+        <span class="badge badge-warn">
+          {{ search_result.delayed_order_count }} delayed order(s) (&gt;7d created_at)
+        </span>
+        {% endif %}
+      </div>
+
+      <div class="table-wrap">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer Name</th>
+              <th>Order Date</th>
+              <th>Status</th>
+              <th>Courier</th>
+              <th>AWB</th>
+              <th>Items</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in search_result.orders %}
+            <tr class="{% if order.is_delayed %}row-delayed{% endif %}">
+              <td class="mono-text"><strong>{{ order.order_id }}</strong></td>
+              <td>{{ order.customer_name }}</td>
+              <td class="mono-text">{{ order.created_at }}</td>
+              <td>
+                <div class="status-stack">
+                  <span class="badge badge-status-{{ order.status }}">{{ order.status }}</span>
+                  {% if order.is_delayed %}
+                  <span class="badge badge-warn" title="Shipped order with created_at older than 7 days (proxy)">Delayed (&gt;7d created_at)</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>{{ order.courier if order.courier else "Not assigned" }}</td>
+              <td class="mono-text">{{ order.awb if order.awb else "Not assigned" }}</td>
+              <td>{{ order.items }}</td>
+              <td class="mono-text">₹{{ order.total }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="panel tickets-panel" aria-labelledby="tickets-heading">
+      <div class="panel-header tickets-header">
+        <div>
+          <h2 id="tickets-heading">Open Support Tickets</h2>
+          <p class="panel-subtitle">Each open ticket shows the customer's latest order, triage flags, and an editable draft reply.</p>
+        </div>
+        <nav class="filter-tabs" aria-label="Ticket queue filters">
+          <a
+            class="filter-tab {% if ticket_filter == 'all' %}is-active{% endif %}"
+            href="{{ url_for('index', q=search_query if search_query else None) }}"
+          >All Open ({{ total_open_tickets }})</a>
+          <a
+            class="filter-tab {% if ticket_filter == 'multi_open' %}is-active{% endif %}"
+            href="{{ url_for('index', filter='multi_open', q=search_query if search_query else None) }}"
+          >Multiple Open Tickets</a>
+          <a
+            class="filter-tab {% if ticket_filter == 'delayed' %}is-active{% endif %}"
+            href="{{ url_for('index', filter='delayed', q=search_query if search_query else None) }}"
+          >Delayed Shipped (&gt;7d)</a>
+        </nav>
+      </div>
+
+      {% if not open_tickets %}
+      <div class="empty-state empty-state-muted">
+        <p>No open tickets match the selected filter.</p>
+      </div>
+      {% else %}
+      <div class="tickets-list">
+        {% for item in open_tickets %}
+        <article class="ticket-card" data-ticket-id="{{ item.ticket.ticket_id }}">
+          <div class="ticket-top">
+            <div class="ticket-id-group">
+              <strong class="mono-text">{{ item.ticket.ticket_id }}</strong>
+              <span class="badge badge-neutral">{{ item.ticket.channel }}</span>
+              <span class="mono-text muted-text">{{ item.ticket.created_at }}</span>
+            </div>
+            <div class="ticket-flags">
+              {% if item.has_multiple_open_tickets %}
+              <span class="badge badge-alert">Multiple Open Tickets ({{ item.open_ticket_count }})</span>
+              {% endif %}
+              {% if item.has_delayed_order %}
+              <span class="badge badge-warn">Delayed Shipped (&gt;7d created_at)</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="ticket-customer">
+            <div>
+              <strong>{{ item.customer_name if item.customer_name else "Unmatched Customer" }}</strong>
+              <span class="mono-text muted-text">{{ item.ticket.customer_phone }}</span>
+            </div>
+            <a
+              class="btn btn-small btn-secondary"
+              href="{{ url_for('index', q=item.ticket.customer_phone, filter=ticket_filter if ticket_filter != 'all' else None) }}"
+            >View Order History</a>
+          </div>
+
+          <blockquote class="ticket-message">{{ item.ticket.message }}</blockquote>
+
+          <div class="ticket-grid">
+            <div class="latest-order-box">
+              <h3>Latest Associated Order</h3>
+              {% if item.latest_order %}
+              <dl class="order-facts">
+                <div>
+                  <dt>Order ID</dt>
+                  <dd class="mono-text"><strong>{{ item.latest_order.order_id }}</strong></dd>
+                </div>
+                <div>
+                  <dt>Order Date</dt>
+                  <dd class="mono-text">{{ item.latest_order.created_at }}</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>
+                    <span class="badge badge-status-{{ item.latest_order.status }}">{{ item.latest_order.status }}</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Courier / AWB</dt>
+                  <dd class="mono-text">
+                    {{ item.latest_order.courier if item.latest_order.courier else "Not assigned" }}
+                    {% if item.latest_order.awb %} / {{ item.latest_order.awb }}{% endif %}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Items</dt>
+                  <dd>{{ item.latest_order.items }}</dd>
+                </div>
+                <div>
+                  <dt>Total</dt>
+                  <dd class="mono-text">₹{{ item.latest_order.total }}</dd>
+                </div>
+              </dl>
+              {% else %}
+              <p class="muted-text">No matching order record was found for phone <span class="mono-text">{{ item.ticket.customer_phone }}</span>.</p>
+              {% endif %}
+            </div>
+
+            <div class="reply-box">
+              <div class="reply-header">
+                <label for="reply-{{ item.ticket.ticket_id }}">Suggested Reply (Editable Draft)</label>
+                <span class="badge badge-draft" data-draft-status>Draft — Ready to Copy</span>
+              </div>
+              <textarea
+                id="reply-{{ item.ticket.ticket_id }}"
+                class="reply-textarea"
+                rows="4"
+              >{{ item.suggested_reply }}</textarea>
+              <p class="draft-disclaimer">
+                Draft only for support staff — edit if needed and copy manually. No automatic email or WhatsApp message is sent.
+              </p>
+              <div class="reply-actions">
+                <button
+                  type="button"
+                  class="btn btn-primary copy-reply-btn"
+                  data-target="reply-{{ item.ticket.ticket_id }}"
+                >Copy Reply</button>
+                <button
+                  type="button"
+                  class="btn btn-secondary reset-reply-btn"
+                  data-target="reply-{{ item.ticket.ticket_id }}"
+                >Reset Draft</button>
+                <span class="copy-feedback" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

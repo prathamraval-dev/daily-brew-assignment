@@ -4,10 +4,10 @@ Tech Intern Take-home Assignment for **Daily Brew**, a fictional Direct-to-Consu
 
 ## Project Overview
 
-This repository houses the completed **Part B (Brew Buddy AI Customer Assistant)** implementation and offline evaluation, alongside planning scaffolding for **Part C (Order Tracking Support Tool)**:
+This repository houses the completed **Part B (Brew Buddy AI Customer Assistant)** implementation and offline evaluation, alongside the completed **Part C (Order Tracking Support Tool)**:
 
 1. **Part B (Mandatory — Complete Offline Checkpoint `0478f0f`):** A knowledge-base-backed customer assistant (`part_b/`) preserving the original full-KB baseline (`part_b/baseline.py`), lightweight deterministic keyword retrieval (`part_b/retrieval.py`), grounded prompt & safety enforcement (`part_b/assistant.py`), an interactive terminal CLI (`part_b/cli.py`), a modular Google Gemini adapter with strict zero-spend safeguards (`part_b/providers/`), and a reproducible offline baseline-vs-optimized evaluation (`eval/`).
-2. **Part C (Selected Track — Not Started):** Order Tracking Support Tool (Flask backend + HTML/CSS/Vanilla JS frontend + CSV order/ticket datasets under `part_c/`).
+2. **Part C (Selected Track — Complete Offline Verified):** Internal Order Tracking Support Tool (`part_c/`) featuring a reproducible synthetic CSV dataset (`1,000` orders, `143` tickets), an indexed SQLite storage and domain service layer, and a responsive Flask + HTML/CSS/Vanilla JS support dashboard with customer order search, open-ticket triage, delayed-shipment and multi-open-ticket flags, and editable draft replies.
 
 > **Note:** Part A is an optional future stretch goal and is out of scope unless explicitly requested.
 
@@ -15,7 +15,7 @@ This repository houses the completed **Part B (Brew Buddy AI Customer Assistant)
 
 - Build a maintainable, low-cost, modular customer support assistant (**Part B**) using a single JSON knowledge base (`kb/knowledge_base.json`) and lightweight deterministic keyword retrieval (`part_b/retrieval.py`).
 - Preserve the original baseline implementation's interface and purpose (`part_b/baseline.py`) and compare baseline vs. optimized retrieval across the 15-question benchmark (`eval/questions.txt`, `eval/expected.md`) while keeping actual API expenditure at **₹0.00** (strictly below the ₹200 assignment ceiling).
-- Deliver a clean Flask + HTML/CSS/Vanilla JS Order Tracking Support Tool (**Part C**) backed by CSV order data *(not yet started)*.
+- Deliver a clean Flask + HTML/CSS/Vanilla JS Order Tracking Support Tool (**Part C**) backed by reproducible CSV datasets (`part_c/data/`) and indexed SQLite storage (`part_c/db.py`).
 - Maintain transparent engineering documentation ([DECISIONS.md](DECISIONS.md), [AI_NOTES.md](AI_NOTES.md), [PROJECT_STATUS.md](PROJECT_STATUS.md), [AGENTS.md](AGENTS.md), and [ai-logs/](ai-logs/)).
 
 ## Implemented & Planned Features
@@ -31,18 +31,15 @@ This repository houses the completed **Part B (Brew Buddy AI Customer Assistant)
 - 15-question benchmark dataset (`eval/questions.txt`, `eval/expected.md`) and reproducible offline evaluation harness (`eval/run_eval.py`, `eval/offline_comparison.json`, `eval/evaluation_report.md`)
 - `[Pending — Optional]` Live Gemini 15-question run (only if explicit local opt-in and free-tier verification are enabled; actual API spend remains **₹0.00**)
 
-### Part C — Order Tracking Support Tool `[Not Started]`
-- `[Pending]` CSV order and support dataset (`part_c/data/`)
-- `[Pending]` Search orders by order ID, customer phone, or AWB
-- `[Pending]` Customer order history view
-- `[Pending]` Delayed shipment detection flags
-- `[Pending]` Multiple open ticket detection flags
-- `[Pending]` Editable suggested reply templates for support agents
-- `[Pending]` Flask backend and HTML/CSS/Vanilla JS frontend (`part_c/templates/`, `part_c/static/`)
+### Part C — Order Tracking Support Tool (Complete — Offline Verified)
+- Deterministic synthetic CSV generator (`part_c/generate_data.py`) producing `1,000` orders (`part_c/data/orders.csv`) and `143` support tickets (`part_c/data/tickets.csv`), preserving the 4 original starter orders (`DB10231`–`DB10234`) and 2 starter tickets (`T501`–`T502`) verbatim
+- Built-in `sqlite3` database layer (`part_c/db.py`) with CSV schema validation, transactional rebuild/import, and lookup indexes (`orders` primary key `order_id`, `idx_orders_awb`, `idx_orders_phone_created`, `idx_orders_status_created`, `idx_tickets_phone_status_created`, `idx_tickets_status_created`)
+- Separated domain and dashboard services (`part_c/services/orders.py`, `part_c/services/tickets.py`, `part_c/services/dashboard.py`) for phone normalization (`+91`, `0`, spaces, dashes), newest-first customer order lookup, `> 7` day `shipped` flagging (`created_at` proxy), latest-order association, `> 1` open-ticket customer detection, and deterministic suggested reply drafts
+- Flask application factory and routes (`part_c/app.py`: `GET /`, `GET /api/search`, `GET /api/tickets`) with input validation, Jinja2 autoescaping, security headers (`CSP`, `X-Content-Type-Options`, `X-Frame-Options`), and graceful `503` error handling
+- Responsive HTML/CSS/Vanilla JS support dashboard (`part_c/templates/index.html`, `part_c/static/css/styles.css`, `part_c/static/js/app.js`) with summary cards, phone/order ID/AWB search, ticket queue filters, editable reply `<textarea>` drafts, draft reset, and copy-to-clipboard buttons
 
 ### Testing & Evaluation
-- **Automated offline suite (`pytest -v`):** **216 passed, 0 failed, 0 skipped** across `tests/test_assistant.py`, `tests/test_cli.py`, `tests/test_eval.py`, `tests/test_providers.py`, `tests/test_retrieval.py`, and `tests/test_safety_quality.py` (mocked clients, zero live API calls, ₹0.00 spend).
-- `[Pending]` Part C unit/route tests once Part C is approved and implemented.
+- **Automated offline suite (`pytest -v`):** **262 passed, 0 failed, 0 skipped** across Part B (`tests/test_assistant.py`, `tests/test_cli.py`, `tests/test_eval.py`, `tests/test_providers.py`, `tests/test_retrieval.py`, `tests/test_safety_quality.py`) and Part C (`tests/test_part_c_data.py`, `tests/test_part_c_db_services.py`, `tests/test_part_c_app.py`), with zero live API calls and **₹0.00** actual API spend.
 
 ## Repository Structure
 
@@ -83,16 +80,33 @@ daily-brew-assignment/
 │       ├── factory.py
 │       ├── gemini.py
 │       └── quota.py
-├── part_c/                         # [Not Started] Order Tracking Support Tool (empty scaffolding)
+├── part_c/                         # Order Tracking Support Tool (CSV -> SQLite -> Flask UI)
+│   ├── __init__.py                 # Package marker
+│   ├── app.py                      # Flask application factory & routes (create_app)
+│   ├── db.py                       # SQLite schema, indexes & idempotent CSV import
+│   ├── generate_data.py            # Deterministic synthetic CSV dataset generator
 │   ├── data/
+│   │   ├── orders.csv              # 1,000 orders (4 starter rows + 996 synthetic rows)
+│   │   └── tickets.csv             # 143 tickets (2 starter rows + 141 synthetic rows)
+│   ├── services/
+│   │   ├── __init__.py             # Services package marker
+│   │   ├── dashboard.py            # Read-only dashboard summary counts & JSON serializers
+│   │   ├── orders.py               # Phone normalization, order search & delay detection
+│   │   └── tickets.py              # Open ticket triage, multi-open flags & draft replies
 │   ├── static/
 │   │   ├── css/
+│   │   │   └── styles.css          # Coffee-commerce dashboard stylesheet
 │   │   └── js/
+│   │       └── app.js              # Vanilla JS draft-edit & clipboard handlers
 │   └── templates/
-└── tests/                          # Offline pytest suite (216 tests)
+│       └── index.html              # Responsive Jinja2 support dashboard template
+└── tests/                          # Offline pytest suite (262 tests)
     ├── test_assistant.py
     ├── test_cli.py
     ├── test_eval.py
+    ├── test_part_c_app.py
+    ├── test_part_c_data.py
+    ├── test_part_c_db_services.py
     ├── test_providers.py
     ├── test_retrieval.py
     └── test_safety_quality.py
@@ -190,7 +204,7 @@ Active provider configuration in `.env` (only Google Gemini is permitted):
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Verified result: **216 passed, 0 failed, 0 skipped**.
+Verified result: **262 passed, 0 failed, 0 skipped** across Part B (`216` tests) and Part C (`46` tests).
 
 ### 6. Run Interactive Brew Buddy CLI
 
@@ -242,15 +256,70 @@ python -m part_b.smoke_test --provider gemini
 - **Estimated Cost Formula (`[ESTIMATE]`):** `(avg_est_input_tokens * 1000 / 1_000_000) * 27.0` using `part_b.providers.quota.estimate_tokens` on the actual constructed prompts and `DEFAULT_PRICING_INR['gemini'].input_per_1m_inr = 27.0`. Output tokens and real total billed cost cannot be measured without live model responses.
 - **Why Retrieval Optimization Helps:** Sending 0–3 targeted KB entries instead of all 19 JSON entries cuts input prompt size by **67.75%** (`-67.72%` estimated input tokens), eliminates unnecessary API calls on off-topic/weak unsupported queries (`Q11` and generic availability misses), and layers deterministic medical (`kb-003`) and order (`orders`) safety guards on top of grounded prompting.
 
+### 9. Part C — Order Tracking Support Tool Usage
+
+#### Generate Reproducible CSV Datasets
+
+Regenerate `part_c/data/orders.csv` (`1,000` rows) and `part_c/data/tickets.csv` (`143` rows) using the fixed default seed (`20261126`):
+
+```powershell
+.\.venv\Scripts\python.exe -m part_c.generate_data
+```
+
+#### Initialize / Rebuild SQLite Database
+
+Create or refresh the runtime SQLite database (`part_c/data/support.db`, excluded from Git via `.gitignore`) from the source CSVs:
+
+```powershell
+.\.venv\Scripts\python.exe -c "from part_c.db import init_db; print(init_db())"
+```
+
+*(Running the Flask app also automatically initializes `part_c/data/support.db` if the tables do not yet exist or are empty.)*
+
+#### Launch the Flask Support Dashboard
+
+```powershell
+.\.venv\Scripts\python.exe -m part_c.app
+```
+
+Open `http://127.0.0.1:5000` in your browser.
+
+#### Dashboard Features, Search Capabilities & Routes
+
+- **Dashboard Summary Cards:** Total orders (`1,000`), open tickets (`81`), delayed shipped orders (`252`, flagged at `DATASET_REFERENCE_TIME = 2026-12-15T18:00:00`), and customers with `> 1` open ticket (`15`).
+- **Search (`GET /?q=...` and `GET /api/search?q=...`):** Accepts customer phone numbers (normalizing `+91`, leading `0`, spaces, dashes, and parentheses to 10 digits), order IDs (e.g., `DB10231`), or AWBs (e.g., `DL883201`). Any match resolves the customer and displays **all** of that customer's orders sorted newest first (`created_at DESC, order_id DESC`), with clear empty and no-results states.
+- **Open Ticket Triage (`GET /?filter=...` and `GET /api/tickets`):** Lists open support tickets newest first alongside the customer's latest associated order (handling customers with zero matching orders gracefully), highlights `Multiple Open Tickets` and `Delayed Shipped (>7d created_at)` flags, and supports filtering by `all`, `multi_open`, or `delayed`.
+- **Editable Draft Replies:** Each open ticket renders an editable `<textarea>` pre-filled with a status-appropriate draft (`packed`, `shipped`, `delivered`, `returned`, or unmatched-order fallback), a **Copy Reply** button, and a **Reset Draft** button.
+
+---
+
+## Scaling Part C Order Search to 100,000 Orders
+
+For 100,000 order rows, linear full-table scans in CSV or unindexed SQL would examine up to 100,000 rows per search. The Part C SQLite schema in `part_c/db.py` addresses all primary support lookups using B-tree indexes and index-preserving exact-match queries:
+
+- **`orders(order_id)` (`PRIMARY KEY`):** Direct `WHERE order_id = ?` lookups traverse a B-tree index in `O(log N)` steps (instead of scanning 100k rows). Search inputs are uppercased in Python before querying so SQL expressions never wrap the column in `UPPER(order_id)`, keeping the B-tree index active.
+- **`idx_orders_awb` on `orders(awb)`:** Supports `WHERE awb = ? AND awb != ''` AWB lookups in `O(log N)` without scanning unrelated orders, while skipping empty AWBs on unshipped `packed` orders cleanly.
+- **`idx_orders_phone_created` on `orders(customer_phone, created_at DESC)`:** Serves customer history queries (`WHERE customer_phone = ? ORDER BY created_at DESC, order_id DESC`) directly from the index in `O(log N + k)` time for a customer's `k` orders. Because `created_at DESC` is indexed under `customer_phone`, SQLite returns the customer's newest-first order history without a large sort pass.
+- **`idx_orders_status_created` on `orders(status, created_at)`:** Accelerates filtering shipped orders when counting or scanning delayed shipments across 100k rows.
+- **`idx_tickets_status_created` on `tickets(status, created_at DESC, ticket_id DESC)` & `idx_tickets_phone_status_created` on `tickets(customer_phone, status, created_at)`:** Let `list_open_tickets` filter `status = 'open'` and return tickets newest-first directly from the index without a temporary B-tree sort, while speeding up per-customer open-ticket counts.
+
+### When SQLite Is Sufficient vs. When PostgreSQL Is Preferable
+
+- **When SQLite is sufficient:** For an internal support desk handling ~100,000 orders (`tens of MB` on disk, shallow B-tree depth) with read-heavy lookups and occasional batch CSV/ETL imports on a single host, SQLite with proper B-tree indexes is sufficient and keeps deployment dependency-free. At 100k+ rows in production UI usage, adding pagination on open tickets and enabling SQLite WAL mode (`PRAGMA journal_mode=WAL`) further prevents readers from blocking periodic refreshes.
+- **When PostgreSQL is preferable:** Move to PostgreSQL (or another client-server RDBMS) if the support tool needs **high-concurrency writes** (many agents updating ticket statuses/notes or live order webhooks streaming updates continuously across multiple gunicorn/application containers, where SQLite's file-level write lock serializes writes), **multi-host horizontal scaling** without shared local disk, **partial/fuzzy substring or trigram search** (`pg_trgm`) on customer names/items, or **strict relational constraints and audit tables** shared across multiple services.
+
 ---
 
 ## Known Limitations & Next Steps
 
 ### Current Limitations
-- **No live Gemini measurements yet:** Actual Gemini token usage (`usage_metadata`), output token length, real network latency, and real LLM response accuracy/Hinglish fluency remain unmeasured while `ALLOW_LIVE_API_CALLS=false`.
-- **Rule-based retrieval & safety boundaries:** `KeywordRetriever` uses deterministic English/Hinglish keyword rules rather than semantic embeddings, and `enforce_response_safety` checks deterministic English regex/rule patterns.
-- **Part C not started:** `part_c/` currently holds empty scaffolding directories only.
+- **No live Gemini measurements yet (Part B):** Actual Gemini token usage (`usage_metadata`), output token length, real network latency, and real LLM response accuracy/Hinglish fluency remain unmeasured while `ALLOW_LIVE_API_CALLS=false`.
+- **Rule-based retrieval & safety boundaries (Part B):** `KeywordRetriever` uses deterministic English/Hinglish keyword rules rather than semantic embeddings, and `enforce_response_safety` checks deterministic English regex/rule patterns.
+- **`created_at` proxy for delayed shipments (Part C):** `orders.csv` contains order creation timestamps (`created_at`) rather than a `shipped_at` dispatch timestamp. Delayed shipment detection (`status == "shipped"` and `> 7` days old) therefore uses `created_at` as an age proxy and does not measure confirmed courier transit duration.
+- **Unavailable refund status (Part C):** The CSV/SQLite schema contains no refund-status field, so returned-order drafts instruct support staff to verify refund status rather than claiming whether a refund has or has not been processed.
+- **Copy-only draft replies (Part C):** Suggested replies are editable, copy-only drafts in `<textarea>` controls; automatic email or WhatsApp message delivery is intentionally unimplemented.
+- **No live headless-browser UI run in offline pytest:** Part C UI templates, XSS escaping, security headers, and route responses were tested via Flask's test client and local WSGI smoke requests; interactive browser clipboard events were verified by inspection and JS DOM-safety checks rather than an automated browser run.
 
 ### Next Steps
-1. **Part C (Next Phase — Pending Approval):** Once explicitly approved (not yet started), implement the Order Tracking Support Tool (`part_c/data/` CSV datasets, Flask app, search by phone/order ID/AWB, customer order history, delayed shipment & multiple-open-ticket flags, editable suggested replies, and tests), plus README scaling notes for 1 lakh orders.
-2. **Optional Live Gemini Verification:** If live API access is later opted in after verifying free-tier enrollment in Google AI Studio, run a single smoke test (`python -m part_b.smoke_test --provider gemini`) and live 15-question comparison to populate actual Gemini token/latency/accuracy numbers.
+1. **Manual Browser Verification (Part C):** Launch `.\.venv\Scripts\python.exe -m part_c.app` and verify the dashboard in a local browser at `http://127.0.0.1:5000` before final submission/commit.
+2. **Optional Live Gemini Verification (Part B):** If live API access is later opted in after verifying free-tier enrollment in Google AI Studio, run a single smoke test (`python -m part_b.smoke_test --provider gemini`) and live 15-question comparison to populate actual Gemini token/latency/accuracy numbers.
