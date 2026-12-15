@@ -1,1 +1,97 @@
-{}
+[
+    {
+        "id": "kb-001",
+        "topic": "storage",
+        "text": "Keep Daily Brew cold brew refrigerated at 2–6°C. Once opened, finish within 7 days. Store coffee beans in an airtight container away from sunlight; use within 4 weeks of opening."
+    },
+    {
+        "id": "kb-002",
+        "topic": "brewing",
+        "text": "For cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, steep in the fridge for 12–16 hours, then strain."
+    },
+    {
+        "id": "kb-003",
+        "topic": "health-safety",
+        "text": "Daily Brew products are food, not medicine. For pregnancy, heart conditions, or medication questions, advise the customer to consult their doctor. Never give medical advice."
+    },
+    {
+        "id": "kb-004",
+        "topic": "orders",
+        "text": "Orders ship in 1–2 business days. Delivery takes 3–7 business days depending on pin code. For order status, ask for the order number and hand over to the support team."
+    },
+    {
+        "id": "kb-005",
+        "topic": "caffeine",
+        "text": "One 200 ml bottle of Daily Brew cold brew has about 150 mg caffeine. One cup of our instant coffee has about 60 mg."
+    },
+    {
+        "id": "kb-006",
+        "topic": "products",
+        "text": "Daily Brew offers ready-to-drink 200 ml Cold Brew bottles in Classic Black, Hazelnut, and Vanilla Oat varieties, sold individually or in 6-bottle packs."
+    },
+    {
+        "id": "kb-007",
+        "topic": "products",
+        "text": "Daily Brew whole coffee beans and ground coffee are available in 250 g and 500 g packs across Light, Medium (Malabar Roast), and Dark (Espresso Blend) roast profiles."
+    },
+    {
+        "id": "kb-008",
+        "topic": "products",
+        "text": "Daily Brew freeze-dried instant coffee comes in 50 g and 100 g glass jars in Classic Roast and Caramel flavors, designed to dissolve in hot or cold water or milk."
+    },
+    {
+        "id": "kb-009",
+        "topic": "brewing",
+        "text": "To prepare Daily Brew instant coffee, stir 1 teaspoon (about 2 g) into 150–180 ml of hot water or milk, or dissolve in a splash of warm water before adding cold milk and ice."
+    },
+    {
+        "id": "kb-010",
+        "topic": "brewing",
+        "text": "For French press brewing, use 15 g of coarse-ground Daily Brew coffee per 250 ml of hot water (about 92–96°C), steep for 4 minutes, press slowly, and serve immediately."
+    },
+    {
+        "id": "kb-011",
+        "topic": "brewing",
+        "text": "For pour-over or drip coffee makers, use medium-ground Daily Brew coffee at a ratio of 15 g coffee to 250 ml hot water, aiming for a total brew time of 2.5 to 3.5 minutes."
+    },
+    {
+        "id": "kb-012",
+        "topic": "storage",
+        "text": "Keep Daily Brew instant coffee jars tightly sealed in a cool, dry place away from moisture and direct sunlight, and always use a dry spoon to prevent clumping."
+    },
+    {
+        "id": "kb-013",
+        "topic": "storage",
+        "text": "Store opened ground coffee in an opaque, airtight container in a cool, dry cupboard rather than the freezer to avoid moisture condensation; for best flavor, use within 2–3 weeks of opening."
+    },
+    {
+        "id": "kb-014",
+        "topic": "caffeine",
+        "text": "Brewed filter or French press coffee made with Daily Brew beans typically contains roughly 90–120 mg of caffeine per 200 ml cup, depending on the roast and coffee-to-water ratio."
+    },
+    {
+        "id": "kb-015",
+        "topic": "caffeine",
+        "text": "Customers looking to reduce caffeine intake can dilute a 200 ml cold brew bottle (150 mg caffeine) into two 100 ml servings (about 75 mg each) over ice or milk, or choose our 60 mg-per-cup instant coffee."
+    },
+    {
+        "id": "kb-016",
+        "topic": "offers",
+        "text": "First-time customers can apply code BREW10 at checkout for 10% off their first order. Promo codes cannot be combined with other bundle discounts unless stated on the offer page."
+    },
+    {
+        "id": "kb-017",
+        "topic": "offers",
+        "text": "Daily Brew orders of ₹999 or more qualify for standard free shipping across serviceable pin codes; orders below ₹999 carry a flat ₹79 shipping fee shown at checkout."
+    },
+    {
+        "id": "kb-018",
+        "topic": "orders",
+        "text": "Order modifications or cancellations can only be requested before the order is dispatched (within the 1–2 business day processing window); ask the customer for their order number and escalate to the support team."
+    },
+    {
+        "id": "kb-019",
+        "topic": "orders",
+        "text": "If a shipment arrives damaged, leaked, or missing items, ask the customer for their order number and photos of the package so the support team can review the issue and determine next steps."
+    }
+]
