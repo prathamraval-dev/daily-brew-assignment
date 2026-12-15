@@ -11,6 +11,8 @@ This repository houses the completed **Part B (Brew Buddy AI Customer Assistant)
 
 > **Note:** Part A is an optional future stretch goal and is out of scope unless explicitly requested.
 
+Demo Video : https://drive.google.com/file/d/1VtxXQ2CrCD0uDrDD7yyRMbo0LHN8tt7H/view?usp=sharing
+
 ## Assignment Objectives
 
 - Build a maintainable, low-cost, modular customer support assistant (**Part B**) using a single JSON knowledge base (`kb/knowledge_base.json`) and lightweight deterministic keyword retrieval (`part_b/retrieval.py`).
