@@ -1,7 +1,7 @@
 # Project Status
 
 **Last Updated:** 2026-12-15
-**Current Phase:** Phase 1 — Task 6: Baseline Integration and Offline Evaluation (Implemented — Awaiting Review)
+**Current Phase:** Phase 1 — Task 7: Part B Documentation Finalization (Implemented — Awaiting Review)
 
 ---
 
@@ -19,7 +19,7 @@
 ### Phase 1 — Task 2: Evaluation Dataset
 - Created `eval/questions.txt` (15 approved questions) and `eval/expected.md` (`Q1`–`Q15` expected criteria, including Codex audit fixes on Q8 and Q15).
 
-### Phase 1 — Task 3.3: Gemini-Only Provider Integration & Safety Corrections (Implemented — Awaiting Independent Codex Review)
+### Phase 1 — Task 3.3: Gemini-Only Provider Integration & Safety Corrections (Approved with Warnings)
 - Simplified active provider architecture to **Google Gemini only** (`gemini-3.5-flash-lite` via `google-genai~=3.9.0`):
   - Deleted `part_b/providers/groq.py` and uninstalled `groq` from `.venv` (`requirements.txt` updated cleanly).
   - Removed Groq configuration, reset-window logic, factory dispatch, exports, and active setup instructions while preserving all historical AI logs and Codex reviews under `ai-logs/`.
@@ -56,14 +56,14 @@
 - Added deterministic no-match fallback (`NO_MATCH_FALLBACK_ANSWER`) so queries with zero retrieved KB entries return a polite out-of-scope / support-handover reply without calling the LLM or inventing facts.
 - Added offline mocked tests in `tests/test_assistant.py` covering retrieval invocation, max-3-entry enforcement, prompt grounding rules, no-match fallback, invalid/empty input validation, provider error propagation, response validation, and preservation of `LiveCallsDisabledError`.
 
-### Phase 1 — Task 5.2 & 5.2.1: Interactive Brew Buddy CLI & Diagnostic Log Sanitization (Approved)
+### Phase 1 — Task 5.2 & 5.2.1: Interactive Brew Buddy CLI & Diagnostic Log Sanitization (PASS WITH WARNINGS; Approved in Consolidated Task 5 Review)
 - Implemented interactive terminal interface in `part_b/cli.py` runnable via `python -m part_b.cli` (`WELCOME_BANNER`, topic guidance, multi-turn loop, `exit`/`quit` commands, graceful `Ctrl+C`/`EOF` handling, and `CLOSING_MESSAGE`).
 - Connected directly to `BrewBuddyAssistant.answer()` without duplicating retrieval or bypassing Gemini provider/quota/zero-spend safeguards.
 - Added controlled, secret-free customer-facing error handling for `ProviderError` subclasses (including `LiveCallsDisabledError`, `BudgetExceededError`, `QuotaStateError`, `AuthenticationError`, and rate/quota limits), `InvalidResponseError`, and `KnowledgeBaseError` without displaying prompts, raw KB context, credentials, internal quota state, or stack traces.
 - Hardened diagnostic logging in `part_b/cli.py` (Task 5.2.1) to log only exception class names and fixed provider error categories rather than raw exception messages, preventing local filesystem path, config path, or credential exposure in logs.
 - Added offline mocked CLI tests and diagnostic log sanitization regression tests in `tests/test_cli.py`.
 
-### Phase 1 — Task 5.3: Safety and Response Quality (Completed — Included in Offline Regression)
+### Phase 1 — Task 5.3: Safety and Response Quality (Initial FAIL Remediated; Approved in Consolidated Task 5 Review)
 - Enhanced `part_b/assistant.py` without changing `KeywordRetriever`, `baseline.py`, or `part_b/providers/`:
   - Updated `NO_MATCH_FALLBACK_ANSWER` to clearly state Brew Buddy only assists with Daily Brew coffee-related questions.
   - Added `_has_only_weak_matches` to prevent accidental provider calls and ungrounded product guesses when retrieval matches only generic availability/brand fillers (e.g., `"Are gift cards available?"`, `"Are there any sugar-free syrups available?"`).
@@ -71,14 +71,14 @@
   - Added `enforce_response_safety` with deterministic post-response safety guards (`MEDICAL_SAFETY_FALLBACK_ANSWER` blocking personalized safety assurances or missing doctor referrals on `health-safety` queries; `ORDER_HANDOVER_FALLBACK_ANSWER` blocking fabricated refund approvals or live delivery dates on `orders` queries).
 - Added offline mocked safety/quality regression tests in `tests/test_safety_quality.py` covering all 15 official evaluation questions, medical paraphrases and unsafe-output interception, off-topic and weak-match zero-call fallbacks, angry customers, Hinglish Q13/Q14, unsupported order/product claims, and end-to-end CLI safety behavior.
 
-### Phase 1 — Task 5.4: Full Offline Regression & CLI Interrupt Fix (Approved)
+### Phase 1 — Task 5.4: Full Offline Regression & CLI Interrupt Fix (Consolidated Task 5 Review Passed)
 - Verified end-to-end offline integration across `BrewBuddyAssistant`, `KeywordRetriever`, grounded prompt construction, mocked Gemini provider integration, no-match/weak-match fallbacks, medical and order safety enforcement, mixed-topic retrieval safety, interactive CLI (`python -m part_b.cli`), and diagnostic log sanitization.
 - Fixed remaining Task 5.2 review defect in `part_b/cli.py`: caught `KeyboardInterrupt` during `assistant.answer(question)` inside `run_cli()` and defensively in `main()` so `Ctrl+C` mid-response logs only the exception class name (`KeyboardInterrupt`) and exits cleanly with `CLOSING_MESSAGE` and exit code `0` without exposing a traceback or local filesystem paths.
 - Added 2 regression tests in `tests/test_cli.py` covering `Ctrl+C` during `assistant.answer()` and in `main()` with embedded filesystem paths/secrets.
 - Ran all 15 official evaluation questions (`eval/questions.txt`) offline with a mocked provider (`Q1`–`Q10`, `Q12`–`Q15` grounded with expected KB IDs; `Q11` handled via zero-call `NO_MATCH_FALLBACK_ANSWER`) and ran piped CLI checks (`exit`, `quit`, empty input, no-match).
 - Verified full offline test suite: **203 passed, 0 failed, 0 skipped** (`pytest -v`, zero live API calls or spending).
 
-### Phase 1 — Task 6: Baseline Integration & Offline Evaluation (Implemented — Awaiting Review)
+### Phase 1 — Task 6: Baseline Integration & Offline Evaluation (Approved — Committed at `0478f0f`)
 - Created reproducible offline evaluation harness in `eval/run_eval.py` (`python -m eval.run_eval`) integrating unmodified `part_b/baseline.py` (`part_b.baseline.answer`) and `BrewBuddyAssistant` across all 15 official questions from `eval/questions.txt` against `eval/expected.md`.
 - Kept measured metrics, heuristic estimates (`part_b.providers.quota.estimate_tokens` and `DEFAULT_PRICING_INR['gemini']` input-only reference rate), unavailable live-API metrics (`actual_input_tokens`, `actual_output_tokens`, `estimated_output_tokens`, `actual_api_latency_s`, `real_llm_good_answers_out_of_15` = `None`), and controlled mocked checks (`grounded_mock_suite` and `adversarial_drift_mock_suite`) strictly separated and labeled.
 - Generated evaluation deliverables at `eval/offline_comparison.json` and `eval/evaluation_report.md`:
@@ -86,15 +86,20 @@
   - **Estimated offline (`[ESTIMATE]`):** input tokens reduced `1286.0 -> 415.07` avg (`-67.72%`, input-only reference cost `₹34.7220 -> ₹11.2069` per 1,000 questions).
   - **Mocked pipeline checks (`[MOCKED]`):** `15/15` vs `15/15` under grounded mock parity; `10/15` (Baseline fails Q9/Q10/Q11/Q12/Q15) vs `15/15` (Optimized) under simulated model drift.
 - Added offline evaluation tests in `tests/test_eval.py`.
+- Consolidated Part B checkpoint (`Tasks 1–6`, 38 files) verified cleanly with **216 passed, 0 failed, 0 skipped** (`.\.venv\Scripts\python.exe -m pytest -v`) and `git diff --cached --check`, then committed at `0478f0f` (`feat(part-b): complete Brew Buddy assistant and offline evaluation`) and pushed to `origin/main`.
+
+### Phase 1 — Task 7: Part B Documentation Finalization (Implemented — Awaiting Review)
+- Updated `README.md` to remove stale `[Pending]` labels for completed Part B components, document the actual repository layout, add CLI (`python -m part_b.cli`) and offline evaluation (`python -m eval.run_eval`) instructions, summarize baseline-vs-optimized results matching `eval/offline_comparison.json` (with measured, estimated, mocked, and unavailable metrics separated and ₹0.00 actual spend stated), and keep Part C clearly marked as not started.
+- Synchronized `PROJECT_STATUS.md` with approved Tasks 3.3–6, commit `0478f0f`, and the verified 216-test offline suite result.
+- Populated `AI_NOTES.md` with three verified genuine AI mistakes (from Tasks 5.3 and 6) and one independent developer decision (lightweight keyword retrieval + offline mocked evaluation with ₹0 spend).
+- Added clearly labeled reconstructed milestone summaries for Tasks 4, 5, and 6 under `ai-logs/antigravity/` and `ai-logs/codex/` without fabricating original session transcripts.
 
 ## Pending Tasks
 
-- **Phase 1 (Remaining Tasks — Awaiting Approval):**
-  - Independent review of Phase 1 – Task 6 (`eval/run_eval.py`, `eval/offline_comparison.json`, `eval/evaluation_report.md`, `tests/test_eval.py`).
-  - Optional live 15-question Gemini baseline-vs-optimized evaluation run (`eval/`) only if live API spending/free-tier access is explicitly enabled later.
-  - Optional manual live smoke test for Gemini (only after external free-tier verification in Google AI Studio and explicit local opt-in).
-  - Update `[Pending]` Part B markers in `README.md` once final Part B review/evaluation status is approved.
-- **Phase 2+ (Awaiting Approval):**
+- **Phase 1 (Final Docs Review & Optional Live Checks):**
+  - Independent review of Phase 1 – Task 7 (`README.md`, `PROJECT_STATUS.md`, `AI_NOTES.md`, `ai-logs/`).
+  - Optional live 15-question Gemini baseline-vs-optimized evaluation run (`eval/`) and manual smoke test (`python -m part_b.smoke_test --provider gemini`), only if external free-tier access is verified and live opt-in is explicitly approved.
+- **Phase 2+ (Not Started — Awaiting Approval):**
   - Part C: Create CSV datasets under `part_c/data/`, implement Flask backend and HTML/CSS/Vanilla JS frontend for order search, customer order history, suggested replies, delayed shipment flags, and multiple open ticket flags.
 - **Out of Scope:** Part A (optional future stretch goal — do not implement unless explicitly instructed).
 
@@ -103,8 +108,8 @@
 - **Live API access has not been executed yet:** all tests in `tests/test_providers.py` use mocked clients with zero API spend.
 - **Local budget & estimator limitations:** local token estimation (`ceil(chars / 4)`) is heuristic, local cost calculations are estimates, local files are not tamper-proof against deleting both state and anchor together, and local code cannot verify Google's billing configuration or prove free-tier enrollment. Provider-side account controls remain authoritative.
 - Output safety checks in `part_b/assistant.py` (`enforce_response_safety`) are deterministic regex/rule guards for English medical/order safety rather than live LLM judgment; real Gemini output quality has not yet been evaluated because live API calls remain disabled.
-- `part_c/` remains empty scaffolding.
+- **Part C has not been started:** `part_c/` remains empty scaffolding awaiting Phase 2 approval.
 
 ## Next Approved Task
 
-- **None yet** — Await independent review and explicit user approval of Phase 1 – Task 6 before starting Part C or any live API runs.
+- **None yet** — Await review and explicit approval of Task 7 documentation finalization before beginning Phase 2 (Part C).
