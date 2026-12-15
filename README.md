@@ -20,7 +20,7 @@ This repository houses the completed **Part B (Brew Buddy AI Customer Assistant)
 
 ## Implemented & Planned Features
 
-### Part B — Brew Buddy AI Customer Assistant (Complete — Offline Verified)
+### Part B — Brew Buddy AI Customer Assistant (Complete — Offline & Live Gemini Verified)
 - Single-file knowledge base (`kb/knowledge_base.json`, 19 entries: 5 supplied facts + 14 fictional Daily Brew entries)
 - Preserved baseline assistant implementation (`part_b/baseline.py`)
 - Modular Google Gemini provider adapter with quota, reservation journal, and zero-spend guards (`part_b/providers/`)
@@ -28,8 +28,7 @@ This repository houses the completed **Part B (Brew Buddy AI Customer Assistant)
 - Lightweight deterministic keyword-based retrieval optimization (`part_b/retrieval.py`, max 3 entries, Hinglish & medical-intent aware, unsupported commercial-catalog & weak-match guards)
 - Optimized assistant (`part_b/assistant.py`) with grounded prompting, no-match/weak-match short-circuits, and deterministic medical/order post-response safety guards
 - Interactive terminal chat CLI (`part_b/cli.py` via `python -m part_b.cli`) with secret-free error handling and sanitized diagnostic logs
-- 15-question benchmark dataset (`eval/questions.txt`, `eval/expected.md`) and reproducible offline evaluation harness (`eval/run_eval.py`, `eval/offline_comparison.json`, `eval/evaluation_report.md`)
-- `[Pending — Optional]` Live Gemini 15-question run (only if explicit local opt-in and free-tier verification are enabled; actual API spend remains **₹0.00**)
+- 15-question benchmark dataset (`eval/questions.txt`, `eval/expected.md`), reproducible offline evaluation (`eval/run_eval.py`, `eval/offline_comparison.json`), and live Gemini Free Tier evaluation (`eval/run_live_eval.py`, `eval/live_comparison.json`, `eval/evaluation_report.md`)
 
 ### Part C — Order Tracking Support Tool (Complete — Offline Verified)
 - Deterministic synthetic CSV generator (`part_c/generate_data.py`) producing `1,000` orders (`part_c/data/orders.csv`) and `143` support tickets (`part_c/data/tickets.csv`), preserving the 4 original starter orders (`DB10231`–`DB10234`) and 2 starter tickets (`T501`–`T502`) verbatim
@@ -53,16 +52,21 @@ daily-brew-assignment/
 ├── PROJECT_STATUS.md               # Phase-by-phase progress tracker
 ├── README.md                       # Project overview, usage, and evaluation summary
 ├── requirements.txt                # Minimal Python dependencies (Flask, pytest, google-genai)
+├── run.bat                         # Windows launcher (venv setup, deps & menu)
+├── run.command                     # macOS launcher (venv setup, deps & menu)
+├── run.sh                          # Linux launcher (venv setup, deps & menu)
 ├── ai-logs/                        # Antigravity & Codex collaboration logs / summaries
 │   ├── antigravity/                # Implementation logs & reconstructed milestone summaries
 │   └── codex/                      # Independent review logs & reconstructed review summary
-├── eval/                           # 15-question benchmark, offline harness & reports
+├── eval/                           # 15-question benchmark, offline & live harnesses/reports
 │   ├── __init__.py                 # Evaluation package marker
 │   ├── questions.txt               # 15 official evaluation questions (Q1–Q15)
 │   ├── expected.md                 # Expected-answer criteria for Q1–Q15
 │   ├── run_eval.py                 # Reproducible offline Baseline vs. Optimized harness
-│   ├── offline_comparison.json     # Structured per-question & aggregate comparison output
-│   └── evaluation_report.md        # Human-readable offline evaluation report
+│   ├── run_live_eval.py            # Paced live Gemini Free Tier benchmark runner
+│   ├── offline_comparison.json     # Preserved offline prompt/estimate comparison
+│   ├── live_comparison.json        # Actual live Gemini Free Tier usage & answers
+│   └── evaluation_report.md        # Consolidated live + offline evaluation report
 ├── kb/
 │   └── knowledge_base.json         # Single JSON knowledge base (19 entries)
 ├── part_b/                         # Brew Buddy AI assistant & providers
@@ -121,175 +125,168 @@ See [DECISIONS.md](DECISIONS.md) for the rationale behind key architectural choi
 - Python 3.10+ (verified environment: Python `3.13.3`)
 - Git
 
-### 1. Create and Activate a Virtual Environment
+### Quick-Start Cross-Platform Launchers
 
-On Windows (PowerShell):
+Use the root launcher for your OS to detect Python 3, create `.venv` if needed, install `requirements.txt` when missing, and open a menu for **Part C dashboard**, **Part B CLI**, or **Automated tests**:
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
+- **Windows:** `.\run.bat` (or double-click `run.bat`)
+- **Linux:** `chmod +x run.sh && ./run.sh`
+- **macOS:** `chmod +x run.command && ./run.command` (or double-click `run.command` after granting execute permission)
 
-On macOS / Linux:
+### Manual Setup (Virtual Environment & Dependencies)
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
+1. **Create and activate a virtual environment**
 
-### 2. Install Dependencies
+   On Windows (PowerShell):
 
-```powershell
-pip install -r requirements.txt
-```
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
 
-### 3. Configure Environment Variables & Explicit Live Opt-In
+   On macOS / Linux:
 
-Copy `.env.example` to `.env` if preparing for an optional manual live run (never commit `.env` or share secrets):
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
 
-```powershell
-Copy-Item .env.example .env
-```
+2. **Install dependencies**
 
-Active provider configuration in `.env` (only Google Gemini is permitted):
-- **Provider:** `LLM_PROVIDER=gemini`
-- **Model ID:** `GEMINI_MODEL=gemini-3.5-flash-lite`
-- **API Key:** `GEMINI_API_KEY=<your-local-key>`
-
-**Explicit Live-Request Opt-In:**
-- Live API requests are **disabled by default** (`ALLOW_LIVE_API_CALLS=false` and `MAX_API_BUDGET_INR=0`).
-- Offline tests, the offline evaluation harness (`python -m eval.run_eval`), and no-match CLI queries run with **zero live API calls** and **₹0.00 spend**.
-- Before running any live call, independently verify in Google AI Studio that your project has no active billing, explicitly set `ALLOW_LIVE_API_CALLS=true` in local `.env`, and set a conservative local `MAX_API_BUDGET_INR` (`> 0` and `< 200`) alongside positive reference pricing (`> 0`). Missing, zero, or negative pricing is rejected on all request paths, including direct provider construction.
-
-### 4. Zero-Spend Policy, Quota Safeguards & Limitations
-
-- **Zero-Spend Policy & Local Budget Guard Limitations:**
-  - Actual API expenditure to date is **₹0.00** (strict zero-spend operation). No billing activation, paid fallback models, or automatic provider switching exist in code.
-  - Every request boundary validates finite, positive pricing and checks projected cost (estimated input + `max_output_tokens` headroom) against `MAX_API_BUDGET_INR` and the `< ₹200` ceiling.
-  - **Honest Limitations:**
-    - `estimate_tokens` (`ceil(chars / 4)`) is a local heuristic, and local cost calculations are estimates only.
-    - A local budget guard **cannot verify** Google's billing configuration or independently prove that a Google account is enrolled in free-tier access.
-    - A local state file is not tamper-proof; provider-side account controls remain authoritative.
-    - Never treat local safeguards as a guarantee of zero billing; keep `ALLOW_LIVE_API_CALLS=false` unless free-tier status has been verified in Google AI Studio.
-- **Gemini Quota Reset Behavior:**
-  - **Gemini (`gemini-3.5-flash-lite`):** Local daily counters reset at **midnight US Pacific Time (`PST`/`PDT`, with DST transitions)**, matching Google's documented RPD reset boundary. Local defaults (`15` RPM, `500` RPD, `250,000` TPM, `TPD=0`) reflect observed dashboard/doc values as local caps, while Google's server-side limits remain authoritative.
-- **Reservation Journal, Ambiguous Failures & Manual Resolution:**
-  - Every request persists a UUID-identified reservation (`pending`) under thread + OS file lock before SDK dispatch (`total_spend_inr`, `tokens_today`, `recent_requests`).
-  - Only failures conclusively preceding model inference (`401`/`403` auth, `404`/`400` client/model errors, `429` rate/quota rejections) mark `failed_before_dispatch` and release token/cost headroom.
-  - Ambiguous failures (network timeouts, connection resets, provider 5xx, process interruptions) preserve the **full** reservation (`ambiguous` / `pending`) across restarts and daily rollovers without silent refunds or automatic retries.
-  - Missing usage fields return `None` in `LLMResult` (never fabricated) while local accounting retains conservative bounds (`max(text_tokens, reserved_output_tokens)`).
-  - **Manual Resolution Outcomes (idempotent, audit-preserved):**
-    - `confirmed_consumed`: preserves recorded/known usage and cost (never erases or reduces spend, and rejects zero/invalid pricing).
-    - `confirmed_not_consumed`: requires `--confirm` and a non-empty `--reason`; releases only that reservation while preserving original reservation fields and appending audit history.
-    - `unknown`: keeps the reservation `ambiguous` without releasing tokens or spend.
-- **Fail-Closed Quota State & Recovery CLI:**
-  - Missing (after initialization), unreadable, malformed JSON, invalid-structure, model-mismatched, or relocated (`LLM_QUOTA_STATE_PATH` changed vs. `LLM_QUOTA_ANCHOR_PATH`) states **block requests** instead of silently resetting.
-  - **Operator Inspection, Resolution & Recovery Commands:**
-    ```powershell
-    # Inspect pending or ambiguous reservations
-    python -m part_b.quota_cli --inspect-unresolved
-
-    # Deliberately resolve an ambiguous/pending reservation (idempotent; records audit trail)
-    python -m part_b.quota_cli --resolve-id <reservation_id> --outcome confirmed_consumed --confirm --reason "verified_in_ai_studio"
-    python -m part_b.quota_cli --resolve-id <reservation_id> --outcome confirmed_not_consumed --confirm --reason "verified_not_dispatched"
-    python -m part_b.quota_cli --resolve-id <reservation_id> --outcome unknown --confirm --reason "awaiting_verification"
-
-    # Deliberately reset corrupted/migrated state (backs up existing file first)
-    python -m part_b.quota_cli --reset --confirm --reason "describe_reason"
-    ```
-
-### 5. Run Automated Tests (Zero API Spend)
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -v
-```
-
-Verified result: **262 passed, 0 failed, 0 skipped** across Part B (`216` tests) and Part C (`46` tests).
-
-### 6. Run Interactive Brew Buddy CLI
-
-```powershell
-.\.venv\Scripts\python.exe -m part_b.cli
-```
-
-- Supports multi-turn questions, `exit` / `quit`, empty-input re-prompting, and graceful `Ctrl+C` / `EOF` exits without exposing prompts, raw KB text, credentials, internal quota state, or tracebacks.
-- With the default zero-spend configuration (`ALLOW_LIVE_API_CALLS=false`), off-topic or unsupported questions (`"Who won the IPL?"`, `"Do you sell gift cards?"`) return the deterministic fallback immediately (`0` API calls), while KB-backed questions display a safe explanation that live AI responses are currently disabled.
-
-### 7. Run Reproducible Offline Evaluation
-
-```powershell
-.\.venv\Scripts\python.exe -m eval.run_eval
-```
-
-Runs all 15 questions in `eval/questions.txt` through unmodified `part_b/baseline.py` and `BrewBuddyAssistant` (`part_b/assistant.py`), writing `eval/offline_comparison.json` and `eval/evaluation_report.md` with **0 live API calls** and **₹0.00 spend**.
-
-### 8. Run a Single Gemini Smoke Test (Optional Manual Check)
-
-```powershell
-python -m part_b.smoke_test --provider gemini
-```
-
-*(Requires verified free-tier Gemini project and explicit `ALLOW_LIVE_API_CALLS=true` opt-in in local `.env`.)*
+   ```powershell
+   pip install -r requirements.txt
+   ```
 
 ---
 
-## Part B Evaluation Summary (`eval/offline_comparison.json`)
+### Running Automated Tests & Offline Evaluation (Zero API Spend)
 
-**Important:** No live Gemini API calls were executed (`live_api_calls_executed = 0`, **actual API spend = ₹0.00**). Measured offline metrics, heuristic estimates, controlled mocked checks, and unavailable live-API metrics are strictly separated below and in [eval/evaluation_report.md](eval/evaluation_report.md).
+- **Full automated test suite (`pytest -v`):**
 
-| Metric | Category | Baseline (`part_b/baseline.py`) | Optimized (`BrewBuddyAssistant`) | Delta |
-|---|---|---:|---:|---:|
-| Provider Calls (of 15 questions) | `[MEASURED]` | 15 / 15 | 14 / 15 | -1 call (`Q11` handled offline) |
-| Avg KB Entries Sent / Query | `[MEASURED]` | 19.0 | 1.33 | -17.67 entries |
-| Avg Input Prompt Chars / Query | `[MEASURED]` | 5141.27 | 1658.2 | **-67.75%** |
-| Avg Local Non-Provider Elapsed Overhead | `[MEASURED]` | 0.49 ms | 0.17 ms | -0.320 ms |
-| Retrieval Grounding Hit Rate | `[MEASURED]` | N/A (sends full KB) | 15 / 15 | Targeted top 0–3 entries |
-| Avg Est. Input Tokens / Query (`ceil(chars/4)`) | `[ESTIMATE]` | 1286.0 | 415.07 | **-67.72%** |
-| Est. Input Cost / 1,000 Qs (`₹27/1M` ref) | `[ESTIMATE]` | ₹34.7220 | ₹11.2069 | **-67.72%** (input-only) |
-| Mocked Criteria Check (Grounded Parity) | `[MOCKED]` | 15 / 15 | 15 / 15 | Parity verified (pipeline check) |
-| Mocked Criteria Check (Adversarial Drift) | `[MOCKED]` | 10 / 15 | 15 / 15 | +5 safety saves (`Q9–Q12`, `Q15`) |
-| Actual Avg Input / Output Tokens | `[UNAVAILABLE]` | Unavailable offline | Unavailable offline | Live API disabled |
-| Estimated Output Tokens | `[UNAVAILABLE]` | Unavailable offline | Unavailable offline | Not fabricated from mocks |
-| Actual API / Network Latency (s) | `[UNAVAILABLE]` | Unavailable offline | Unavailable offline | Live API disabled |
-| Real Gemini Good Answers (of 15) | `[UNAVAILABLE]` | Unavailable offline | Unavailable offline | Live API disabled |
+  ```powershell
+  .\.venv\Scripts\python.exe -m pytest -v
+  ```
 
-- **Estimated Cost Formula (`[ESTIMATE]`):** `(avg_est_input_tokens * 1000 / 1_000_000) * 27.0` using `part_b.providers.quota.estimate_tokens` on the actual constructed prompts and `DEFAULT_PRICING_INR['gemini'].input_per_1m_inr = 27.0`. Output tokens and real total billed cost cannot be measured without live model responses.
-- **Why Retrieval Optimization Helps:** Sending 0–3 targeted KB entries instead of all 19 JSON entries cuts input prompt size by **67.75%** (`-67.72%` estimated input tokens), eliminates unnecessary API calls on off-topic/weak unsupported queries (`Q11` and generic availability misses), and layers deterministic medical (`kb-003`) and order (`orders`) safety guards on top of grounded prompting.
+  Verified result: **262 passed, 0 failed, 0 skipped** across Part B (`216` tests) and Part C (`46` tests), using mocked LLM providers and temporary SQLite databases with **0 live API calls** and **₹0.00 spend**.
 
-### 9. Part C — Order Tracking Support Tool Usage
+- **Reproducible Part B offline evaluation harness:**
 
-#### Generate Reproducible CSV Datasets
+  ```powershell
+  .\.venv\Scripts\python.exe -m eval.run_eval
+  ```
 
-Regenerate `part_c/data/orders.csv` (`1,000` rows) and `part_c/data/tickets.csv` (`143` rows) using the fixed default seed (`20261126`):
+  Runs all 15 questions in `eval/questions.txt` through unmodified `part_b/baseline.py` and `BrewBuddyAssistant` (`part_b/assistant.py`), writing `eval/offline_comparison.json` and `eval/evaluation_report.md` with **0 live API calls** and **₹0.00 spend**.
 
-```powershell
-.\.venv\Scripts\python.exe -m part_c.generate_data
-```
+---
 
-#### Initialize / Rebuild SQLite Database
+### Running Part B — Brew Buddy AI Customer Assistant
 
-Create or refresh the runtime SQLite database (`part_c/data/support.db`, excluded from Git via `.gitignore`) from the source CSVs:
+1. **Configure Environment Variables (Optional Live Opt-In Only)**
 
-```powershell
-.\.venv\Scripts\python.exe -c "from part_c.db import init_db; print(init_db())"
-```
+   Live API requests are **disabled by default** (`ALLOW_LIVE_API_CALLS=false` and `MAX_API_BUDGET_INR=0`). Offline tests, `eval.run_eval`, and no-match CLI queries run with **0 live API calls** and **₹0.00 spend**.
 
-*(Running the Flask app also automatically initializes `part_c/data/support.db` if the tables do not yet exist or are empty.)*
+   To prepare an optional manual live Gemini test, copy `.env.example` to `.env` (never commit `.env` or share secrets):
 
-#### Launch the Flask Support Dashboard
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
-```powershell
-.\.venv\Scripts\python.exe -m part_c.app
-```
+   Active provider settings in `.env` (Google Gemini only):
+   - `LLM_PROVIDER=gemini`
+   - `GEMINI_MODEL=gemini-3.5-flash-lite`
+   - `GEMINI_API_KEY=<your-local-key>`
 
-Open `http://127.0.0.1:5000` in your browser.
+   Before enabling live calls, verify in Google AI Studio that your project has no active billing, set `ALLOW_LIVE_API_CALLS=true`, and set a conservative `MAX_API_BUDGET_INR` (`> 0` and `< 200`) alongside positive reference pricing (`> 0`). Missing, zero, or negative pricing is rejected on all request paths, including direct provider construction.
 
-#### Dashboard Features, Search Capabilities & Routes
+2. **Launch Interactive Brew Buddy CLI**
 
-- **Dashboard Summary Cards:** Total orders (`1,000`), open tickets (`81`), delayed shipped orders (`252`, flagged at `DATASET_REFERENCE_TIME = 2026-12-15T18:00:00`), and customers with `> 1` open ticket (`15`).
-- **Search (`GET /?q=...` and `GET /api/search?q=...`):** Accepts customer phone numbers (normalizing `+91`, leading `0`, spaces, dashes, and parentheses to 10 digits), order IDs (e.g., `DB10231`), or AWBs (e.g., `DL883201`). Any match resolves the customer and displays **all** of that customer's orders sorted newest first (`created_at DESC, order_id DESC`), with clear empty and no-results states.
-- **Open Ticket Triage (`GET /?filter=...` and `GET /api/tickets`):** Lists open support tickets newest first alongside the customer's latest associated order (handling customers with zero matching orders gracefully), highlights `Multiple Open Tickets` and `Delayed Shipped (>7d created_at)` flags, and supports filtering by `all`, `multi_open`, or `delayed`.
-- **Editable Draft Replies:** Each open ticket renders an editable `<textarea>` pre-filled with a status-appropriate draft (`packed`, `shipped`, `delivered`, `returned`, or unmatched-order fallback), a **Copy Reply** button, and a **Reset Draft** button.
+   ```powershell
+   .\.venv\Scripts\python.exe -m part_b.cli
+   ```
+
+   - Supports multi-turn questions, `exit` / `quit`, empty-input re-prompting, and graceful `Ctrl+C` / `EOF` exits without exposing prompts, raw KB text, credentials, internal quota state, or tracebacks.
+   - Under default zero-spend configuration (`ALLOW_LIVE_API_CALLS=false`), off-topic or unsupported questions (`"Who won the IPL?"`, `"Do you sell gift cards?"`) return the deterministic fallback immediately (`0` API calls), while KB-backed questions explain safely that live AI responses are disabled.
+
+3. **Zero-Spend Policy, Quota Safeguards & Operator CLI**
+
+   - **Local Budget Guard Limitations:** `estimate_tokens` (`ceil(chars / 4)`) and cost estimates are local heuristics; local state files are not tamper-proof; and local code **cannot verify** Google's billing configuration or prove free-tier enrollment. Provider-side account controls remain authoritative.
+   - **Gemini Quota Reset Window:** Local daily counters reset at **midnight US Pacific Time (`PST`/`PDT` with DST transitions)** (`15` RPM, `500` RPD, `250,000` TPM local defaults).
+   - **Reservation Journal & Ambiguous Failures:** Every request persists a UUID reservation (`pending`) under thread + OS file locks before SDK dispatch. Only pre-inference client/auth/rate rejections (`400`/`401`/`403`/`404`/`429`) release headroom automatically; network/5xx/interrupted failures remain `ambiguous` across restarts without silent refunds. Missing usage fields return `None` in `LLMResult`.
+   - **Fail-Closed State & Operator Commands:** Missing (post-init), malformed, model-mismatched, or relocated (`LLM_QUOTA_STATE_PATH` vs. `LLM_QUOTA_ANCHOR_PATH`) states block requests until inspected or deliberately recovered:
+
+     ```powershell
+     # Inspect pending or ambiguous reservations
+     python -m part_b.quota_cli --inspect-unresolved
+
+     # Resolve an ambiguous reservation (idempotent; audit-preserved; positive pricing kept on consumed)
+     python -m part_b.quota_cli --resolve-id <reservation_id> --outcome confirmed_consumed --confirm --reason "verified_in_ai_studio"
+     python -m part_b.quota_cli --resolve-id <reservation_id> --outcome confirmed_not_consumed --confirm --reason "verified_not_dispatched"
+     python -m part_b.quota_cli --resolve-id <reservation_id> --outcome unknown --confirm --reason "awaiting_verification"
+
+     # Reset corrupted/migrated state (backs up existing file first)
+     python -m part_b.quota_cli --reset --confirm --reason "describe_reason"
+
+     # Optional single live Gemini smoke check (only when ALLOW_LIVE_API_CALLS=true)
+     python -m part_b.smoke_test --provider gemini
+     ```
+
+---
+
+### Running Part C — Order Tracking Support Tool
+
+1. **Generate Reproducible CSV Datasets (Optional — Pre-Generated in `part_c/data/`)**
+
+   Regenerate `part_c/data/orders.csv` (`1,000` rows) and `part_c/data/tickets.csv` (`143` rows) using the fixed default seed (`20261126`):
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m part_c.generate_data
+   ```
+
+2. **Initialize / Rebuild SQLite Database (Optional — Auto-Initialized by Dashboard)**
+
+   Create or refresh the runtime SQLite database (`part_c/data/support.db`, excluded from Git via `.gitignore`) from the source CSVs:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -c "from part_c.db import init_db; print(init_db())"
+   ```
+
+3. **Launch the Flask Support Dashboard**
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m part_c.app
+   ```
+
+   Open `http://127.0.0.1:5000` in your browser.
+
+4. **Dashboard Features, Search Capabilities & Routes**
+
+   - **Dashboard Summary Cards:** Total orders (`1,000`), open tickets (`81`), delayed shipped orders (`252`, flagged at `DATASET_REFERENCE_TIME = 2026-12-15T18:00:00`), and customers with `> 1` open ticket (`15`).
+   - **Search (`GET /?q=...` and `GET /api/search?q=...`):** Accepts customer phone numbers (normalizing `+91`, leading `0`, spaces, dashes, and parentheses to 10 digits), order IDs (e.g., `DB10231`), or AWBs (e.g., `DL883201`). Any match resolves the customer and displays **all** of that customer's orders sorted newest first (`created_at DESC, order_id DESC`), with clear empty and no-results states.
+   - **Open Ticket Triage (`GET /?filter=...` and `GET /api/tickets`):** Lists open support tickets newest first alongside the customer's latest associated order (handling customers with zero matching orders gracefully), highlights `Multiple Open Tickets` and `Delayed Shipped (>7d created_at)` flags, and supports filtering by `all`, `multi_open`, or `delayed`.
+   - **Editable Draft Replies:** Each open ticket renders an editable `<textarea>` pre-filled with a status-appropriate draft (`packed`, `shipped`, `delivered`, `returned`, or unmatched-order fallback), a **Copy Reply** button, and a **Reset Draft** button.
+
+---
+
+## Assignment Step 5: Baseline vs. Optimized Comparison (Live Gemini & Offline)
+
+Both evaluation artifacts are preserved under `eval/`:
+
+1. **Live Gemini Free Tier Benchmark ([eval/live_comparison.json](eval/live_comparison.json)):** Executed on `2026-12-15` using **`gemini-3.5-flash-lite`** (`Free Tier` verified in Google AI Studio; `5.0s` RPM pacing; `MAX_API_BUDGET_INR=5.0`).
+   - Across initial and `--resume` passes, **`32` live requests** were attempted (`30` succeeded, `2` failed, `0` `429` quota errors): **`16` Baseline attempts** (`15` succeeded + `1` transient HTTP `503` on initial `Q3`) and **`16` Optimized attempts** (`14` final saved live calls + `1` duplicate `Q1` call before fixing a logger `AttributeError` = `15` succeeded, plus `1` transient HTTP `503` on initial `Q5`; `Q11` skipped offline).
+   - Token counts and request latencies below are **actual measured provider values** (`usage_metadata` + SDK timing). Estimated cost per 1,000 questions is a **PAYG reference estimate** (`₹27.0 / 1M` input + `₹225.0 / 1M` output); provider-reported billed INR is unavailable from the API (`expected ₹0.00` on verified Free Tier).
+
+| Metric | Baseline (`part_b/baseline.py`) | Optimized (`BrewBuddyAssistant`) | Delta / Notes |
+|---|---:|---:|---|
+| Average input tokens/question `[ACTUAL]` | 1,476.33 | 341.20 | **-76.89%** (`365.57` per live call) |
+| Average output tokens/question `[ACTUAL]` | 39.53 | 47.73 | +20.74% (`51.14` per live call) |
+| Average total tokens/question `[ACTUAL]` | 1,515.87 | 388.93 | **-74.34%** (`22,738` vs. `5,834` total tokens) |
+| Average latency/question `[ACTUAL]` | 10.591 s | 3.407 s | **-67.83%** (`3.650 s` per live call) |
+| Estimated cost per 1,000 questions `[PAYG REF ESTIMATE]` | ₹48.7552 | ₹19.9517 | **-59.08%** (Free Tier actual expected ₹0.00; provider invoice unavailable) |
+| Good answers out of 15 `[EVALUATED]` | 13 / 15 | 15 / 15 | Baseline failed `Q11` (off-topic) & `Q15` (re-asked `DB10452`) |
+| Successful requests `[ACTUAL]` | 15 (of 16 attempts) | 15 (`14` final saved + `1` duplicate `Q1`; `Q11` offline) | `30` total succeeded across initial + `--resume` runs |
+| Failed requests `[ACTUAL]` | 1 (`503` on initial Q3) | 1 (`503` on initial Q5) | `2` transient `503` errors resolved cleanly via `--resume` (`32` total attempts) |
+
+2. **Preserved Offline Evaluation ([eval/offline_comparison.json](eval/offline_comparison.json)):** Zero-API-call deterministic baseline (`.\.venv\Scripts\python.exe -m eval.run_eval`, `live_api_calls_executed = 0`, `₹0.00` spend) comparing prompt size (`5141.27` vs. `1658.2` avg chars, **-67.75%**), estimated input tokens (`1286.0` vs. `415.07`, **-67.72%**), local non-provider elapsed overhead (`0.49 ms` vs. `0.17 ms` — excluding model calls), and mocked pipeline/safety parity (`15/15` vs. `10/15` under adversarial drift). See [eval/evaluation_report.md](eval/evaluation_report.md) for the complete breakdown.
 
 ---
 
@@ -310,16 +307,18 @@ For 100,000 order rows, linear full-table scans in CSV or unindexed SQL would ex
 
 ---
 
-## Known Limitations & Next Steps
+## Known Limitations & Future Improvements
 
 ### Current Limitations
-- **No live Gemini measurements yet (Part B):** Actual Gemini token usage (`usage_metadata`), output token length, real network latency, and real LLM response accuracy/Hinglish fluency remain unmeasured while `ALLOW_LIVE_API_CALLS=false`.
+- **Provider API billing verification limit (Part B):** The Gemini API returns token counts (`prompt_token_count`, `candidates_token_count`) rather than billed invoice amounts, so Free Tier `₹0.00` spending rests on manual Google AI Studio verification while cost-per-1,000 figures use published PAYG reference rates as an estimate.
+- **Transient Free Tier latency variance (Part B):** Live Gemini runs experienced two transient HTTP `503` high-demand responses (`Baseline Q3`, `Optimized Q5`) and latency spikes up to `66.608 s` (`Baseline Q5`), resolved via `--resume` without modifying questions or prompts.
 - **Rule-based retrieval & safety boundaries (Part B):** `KeywordRetriever` uses deterministic English/Hinglish keyword rules rather than semantic embeddings, and `enforce_response_safety` checks deterministic English regex/rule patterns.
 - **`created_at` proxy for delayed shipments (Part C):** `orders.csv` contains order creation timestamps (`created_at`) rather than a `shipped_at` dispatch timestamp. Delayed shipment detection (`status == "shipped"` and `> 7` days old) therefore uses `created_at` as an age proxy and does not measure confirmed courier transit duration.
 - **Unavailable refund status (Part C):** The CSV/SQLite schema contains no refund-status field, so returned-order drafts instruct support staff to verify refund status rather than claiming whether a refund has or has not been processed.
 - **Copy-only draft replies (Part C):** Suggested replies are editable, copy-only drafts in `<textarea>` controls; automatic email or WhatsApp message delivery is intentionally unimplemented.
-- **No live headless-browser UI run in offline pytest:** Part C UI templates, XSS escaping, security headers, and route responses were tested via Flask's test client and local WSGI smoke requests; interactive browser clipboard events were verified by inspection and JS DOM-safety checks rather than an automated browser run.
+- **Automated headless-browser UI suite not included:** Part C routes, summary counts, XSS escaping, and response structure are verified via Flask's test client and local WSGI requests, while interactive browser clipboard copy behavior is verified manually in a browser.
 
-### Next Steps
-1. **Manual Browser Verification (Part C):** Launch `.\.venv\Scripts\python.exe -m part_c.app` and verify the dashboard in a local browser at `http://127.0.0.1:5000` before final submission/commit.
-2. **Optional Live Gemini Verification (Part B):** If live API access is later opted in after verifying free-tier enrollment in Google AI Studio, run a single smoke test (`python -m part_b.smoke_test --provider gemini`) and live 15-question comparison to populate actual Gemini token/latency/accuracy numbers.
+### Future Improvements
+1. **Multi-Turn Live Stress Testing (Part B):** Expand live evaluation beyond the 15 official questions to cover unseen Hinglish phrasings and multi-turn edge cases once rate-limit headroom allows.
+2. **Richer Order Tracking Schema (Part C):** Add explicit `shipped_at` and `refund_status` fields to upstream order exports so delayed-shipment flags measure true transit duration and `returned` drafts reflect verified refund state.
+3. **100k+ UI Pagination & Multi-Writer Upgrade (Part C):** Add pagination to the open-ticket queue, enable SQLite WAL mode for concurrent reads, or migrate to PostgreSQL when concurrent staff write operations or live order webhooks outgrow single-file SQLite.

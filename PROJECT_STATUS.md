@@ -1,7 +1,7 @@
 # Project Status
 
 **Last Updated:** 2026-12-15
-**Current Phase:** Phase 2.4 — Part C Documentation, Scaling Analysis & Finalization (Implemented — Awaiting Final Approval Before Commit)
+**Current Phase:** Submission Ready — Part B (Offline & Live Gemini Verified), Part C (Verified & Committed at `1a9bb7a`), Final Docs & Cross-Platform Launchers (Awaiting Final Commit Approval)
 
 ---
 
@@ -112,26 +112,34 @@
 - Built responsive coffee-commerce support dashboard UI in `part_c/templates/index.html`, `part_c/static/css/styles.css`, and `part_c/static/js/app.js` with summary cards, phone/order ID/AWB search, newest-first order history, open-ticket triage queue, delayed/`> 1` open-ticket warning badges, editable draft reply `<textarea>`s, draft-reset controls, and copy-to-clipboard buttons using safe DOM APIs only.
 - Added offline Flask route, search, summary-count, XSS, error-handling, and temp-DB isolation tests in `tests/test_part_c_app.py`.
 
-### Phase 2.4 — Part C Documentation, 100k Scaling Notes & Final Verification (Implemented — Awaiting Approval)
-- Updated `README.md` with complete Part C overview, exact dataset generation (`python -m part_c.generate_data`), SQLite initialization (`init_db()`), Flask launch (`python -m part_c.app`), search/routes/features, known dataset limitations (`created_at` proxy, unavailable refund status, copy-only draft replies), and a B-tree / SQLite-vs-PostgreSQL 100,000-order scaling analysis without fabricated benchmarks.
-- Recorded Part C Phases 2.1–2.4 implementation summary in `ai-logs/antigravity/phase2_part_c_summary.md`.
-- Completed final offline verification (`262 passed, 0 failed, 0 skipped` via `.\.venv\Scripts\python.exe -m pytest -v`, clean `git diff --check`, deterministic dataset check, Part B immutability verification, and internal read-only audit) and started the Flask server locally for user manual browser verification (`http://127.0.0.1:5000`).
+### Phase 2.4 — Part C Documentation, 100k Scaling Notes & Submission (`1a9bb7a`)
+- Updated `README.md` with complete Part C overview, dataset generation, SQLite initialization, Flask launch, search/routes/features, known dataset limitations (`created_at` proxy, unavailable refund status, copy-only draft replies), and B-tree / SQLite-vs-PostgreSQL 100,000-order scaling analysis without fabricated benchmarks.
+- Recorded Part C Phases 2.1–2.4 implementation summary in `ai-logs/antigravity/phase2_part_c_summary.md`, completed a UI polish pass, verified **262 passed, 0 failed, 0 skipped** (`pytest -v`), committed Part C at `1a9bb7a`, and pushed to `origin/main`.
+- Part C Flask dashboard manually verified working by the project owner.
+
+### Finalization — Cross-Platform Launchers, README Completion & Live Gemini Evaluation
+- Added cross-platform launchers (`run.bat` for Windows, `run.sh` for Linux, `run.command` for macOS) to detect Python 3, create `.venv` if missing, install `requirements.txt` when needed, and launch Part C dashboard, Part B CLI, or `pytest -v`; updated `README.md` structure and instructions.
+- Completed live Google Gemini Free Tier evaluation across the 15 official questions in `eval/questions.txt` (`eval/run_live_eval.py`, `eval/live_comparison.json`, `eval/evaluation_report.md`, `README.md`) while preserving `eval/offline_comparison.json`:
+  - **Model & Tier:** `gemini-3.5-flash-lite`, Free Tier confirmed in Google AI Studio by the project owner (`ALLOW_LIVE_API_CALLS=true`, local `MAX_API_BUDGET_INR=5.0`).
+  - **API Attempts & Spend:** **`32` total live API attempts** across initial and `--resume` runs (`30` succeeded, `2` failed, `0` `429` quota errors): `16` Baseline attempts (`15` succeeded + `1` HTTP `503` on initial `Q3`) and `16` Optimized attempts (`14` final saved calls + `1` duplicate `Q1` call from a logger attribute typo before resuming = `15` succeeded, plus `1` HTTP `503` on initial `Q5`; `Q11` skipped offline). Actual invoice/billed cost is unavailable from the Gemini API response (`expected ₹0.00` on verified Free Tier); local PAYG-reference quota tracking (`₹1.3271`) remained strictly below `₹5`.
+  - **Actual Measurements & Quality (`eval/live_comparison.json` & `eval/expected.md`):**
+    - **Baseline (`part_b/baseline.py`):** **13/15** good answers (`Q11` failed off-topic redirect; `Q15` re-asked for supplied order ID `DB10452` and omitted no-live-tracking explanation); averaged `1,476.33` actual input tokens, `39.53` actual output tokens (`1,515.87` total), and `10.591 s` latency.
+    - **Optimized (`BrewBuddyAssistant`):** **15/15** good answers (`14` live calls + `Q11` handled offline); averaged `341.20` actual input tokens (`-76.89%`), `47.73` actual output tokens, `388.93` total tokens (`-74.34%`), and `3.407 s` latency (`-67.83%`).
+- Verified full automated test suite after all updates: **262 passed, 0 failed, 0 skipped** (`.\.venv\Scripts\python.exe -m pytest -v`).
 
 ## Pending Tasks
 
-- **Phase 2 Submission:**
-  - User manual browser verification of the Part C dashboard at `http://127.0.0.1:5000` (and external Codex review if desired by the user, since `codex` CLI is not installed in this environment).
-  - Explicit user approval before creating and pushing the Part C commit.
+- **Final Submission:** Await explicit user approval to commit and push `PROJECT_STATUS.md`, `README.md`, `eval/evaluation_report.md`, `eval/live_comparison.json`, `eval/run_live_eval.py`, `run.bat`, `run.sh`, and `run.command`.
 - **Out of Scope:** Part A (optional future stretch goal — do not implement unless explicitly instructed).
 
 ## Known Issues
 
-- **Live API access has not been executed yet:** all tests in `tests/test_providers.py` use mocked clients with zero API spend (`₹0.00`).
-- **Local budget & estimator limitations:** local token estimation (`ceil(chars / 4)`) is heuristic, local cost calculations are estimates, local files are not tamper-proof against deleting both state and anchor together, and local code cannot verify Google's billing configuration or prove free-tier enrollment. Provider-side account controls remain authoritative.
-- Output safety checks in `part_b/assistant.py` (`enforce_response_safety`) are deterministic regex/rule guards for English medical/order safety rather than live LLM judgment; real Gemini output quality has not yet been evaluated because live API calls remain disabled.
-- **Part C dataset schema limitations (`created_at` proxy and missing refund status):** `orders.csv` provides order creation timestamps (`created_at`) rather than `shipped_at`, and contains no refund-status field. Consequently, delayed-shipment detection uses `status == "shipped"` and `(reference_time - created_at) > 7 days` as an age proxy rather than confirmed courier transit duration, and returned-order replies commit only to having support verify refund status rather than stating whether a refund has been processed.
-- **Part C copy-only drafts & offline UI testing:** Suggested replies are editable, copy-only drafts (no external email/WhatsApp delivery), and interactive browser clipboard events await the user's manual browser verification.
+- **Offline `pytest` suite vs. separate live evaluation:** All 262 automated `pytest` tests use mocked LLM clients and temporary SQLite databases (`₹0.00` test spend), while live Gemini output quality, token counts, and latencies (`eval/live_comparison.json`) were measured in the `2026-12-15` Free Tier run (`32` live attempts: `30` succeeded including `1` duplicate `Q1`, `2` transient `503` high-demand errors resolved via `--resume`, with tail latency up to `66.608 s` on Baseline `Q5`).
+- **Provider billing & local budget guard limits:** The Gemini Developer API returns token counts rather than an invoice/billed INR amount, so Free Tier `₹0.00` billing rests on owner verification in Google AI Studio; `QuotaTracker`'s local PAYG-reference spend (`₹1.3271`, below `₹5`) and `estimate_tokens` (`ceil(chars / 4)`) are local estimates, local state files are not tamper-proof, and provider account controls remain authoritative.
+- **Rule-based retrieval & deterministic safety boundaries (`part_b`):** `KeywordRetriever` uses deterministic English/Hinglish keyword rules rather than semantic embeddings, and `enforce_response_safety` applies deterministic English regex/rule checks on top of live model output.
+- **Part C dataset schema & UI limitations:** `orders.csv` provides `created_at` rather than `shipped_at` and has no refund-status field (so delayed-shipment flags use `created_at > 7d` as an age proxy and `returned` drafts commit only to verifying refund status); suggested replies are copy-only drafts (no email/WhatsApp sending); and headless-browser automation is not in `pytest` (Part C dashboard was manually confirmed working).
+- **Shell launcher execution on Windows host:** `run.bat` was tested end-to-end on Windows, while `run.sh` (Linux) and `run.command` (macOS) were verified for LF line endings and `#!/usr/bin/env bash` shebangs because `bash` is not installed on this Windows machine.
 
 ## Next Approved Task
 
-- **None yet** — Await user manual browser verification and explicit approval before committing or pushing Part C.
+- **None yet** — Await user approval to commit and push the finalized documentation, live evaluation results, and cross-platform launchers.
